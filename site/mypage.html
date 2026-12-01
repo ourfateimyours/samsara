@@ -11,6 +11,26 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@400;600&family=Song+Myung&family=Zhi+Mang+Xing&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/css/style.css">
+<style>
+/* 영전 · 보내기 · 내역 */
+.cn-box { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 18px; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; background: rgba(255,255,255,.03); }
+.cn-now small { display: block; font-size: 12px; color: var(--muted, #9aa); }
+.cn-now b { font: 700 28px var(--mono, 'JetBrains Mono', monospace); letter-spacing: .02em; }
+.cn-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.cn-led { margin-top: 12px; }
+.cn-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.cn-tabs button { padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: transparent; color: inherit; font-size: 12.5px; cursor: pointer; }
+.cn-tabs button.on { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.4); }
+.cn-led ul { list-style: none; margin: 0; padding: 0; max-height: 460px; overflow-y: auto; border-top: 1px solid rgba(255,255,255,.08); }
+.cn-led li { display: grid; grid-template-columns: 74px 92px 1fr auto 70px; gap: 10px; align-items: center; padding: 9px 4px; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 13px; }
+.cn-led time { font: 500 11.5px var(--mono, 'JetBrains Mono', monospace); color: var(--muted, #9aa); }
+.cn-led .k { font-weight: 600; }
+.cn-led .m { color: var(--muted, #9aa); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cn-led b { font: 700 14px var(--mono, 'JetBrains Mono', monospace); text-align: right; }
+.cn-led b.p { color: #7dd3a8; } .cn-led b.n { color: #f0904a; }
+.cn-led small { text-align: right; font: 500 11.5px var(--mono, 'JetBrains Mono', monospace); color: var(--muted, #9aa); }
+@media (max-width: 600px) { .cn-led li { grid-template-columns: 1fr auto; } .cn-led time, .cn-led small { display: none; } .cn-led .k { grid-column: 1; } .cn-led .m { grid-column: 1; white-space: normal; } .cn-led b { grid-row: 1 / span 2; grid-column: 2; } }
+</style>
 </head>
 <body data-page="mypage" data-embers>
 
@@ -18,7 +38,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/config.js"></script>
-<script src="assets/js/store.js"></script>
+<script src="assets/js/store.js?v=1201"></script>
 <script src="assets/js/common.js"></script>
 <script src="assets/js/keyring.js"></script>
 <script src="assets/js/char-editor.js"></script>
@@ -30,9 +50,9 @@ App.ready.then(async user => {
   const when = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getMonth() + 1}.${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
 
   async function render() {
-    const [me, mine, s, cCreate, cEdit] = await Promise.all([
+    const [me, mine, s, cCreate, cEdit, wal] = await Promise.all([
       Store.profiles().then(p => p.find(x => x.id === user.id) || { nickname: user.nickname }),
-      Store.myCharacters(), Store.settings(true), Store.can('create'), Store.can('edit')
+      Store.myCharacters(), Store.settings(true), Store.can('create'), Store.can('edit'), Store.wallet().catch(() => ({ coins: 0 }))
     ]);
     const isAdm = user.grade === 'admin';
     const period = (label, c) => `<div><b>${label}</b>${c.ok ? `<span class="pill on">● 열림${c.until ? ' · ' + esc(dday(c.until)) : ''}${c.grant ? ' (예외 허용)' : ''}</span>` : `<span class="pill off">○ 닫힘</span>`}</div>`;
@@ -49,6 +69,13 @@ App.ready.then(async user => {
 
       <div class="my-periods">${period('✦ 등록 기간', cCreate)}${period('✎ 수정 기간', cEdit)}</div>
       <p class="hint-text" style="margin:-18px 0 30px">작성본 저장과 미리보기는 언제든 할 수 있어요. <b>제출</b>은 기간 안에만 돼요${isAdm ? ' (관리자는 바로 게시할 수 있어요)' : ''}.</p>
+
+      <section class="my-sec">
+        <header><h2>영전</h2><span class="label">보내기 · 들어오고 나간 내역 (최근 30일)</span></header>
+        <div class="cn-box"><div class="cn-now"><small>지금 가진 영전</small><b>${Number(wal.coins || 0).toLocaleString()}</b></div>
+          <div class="cn-acts"><button class="btn" data-send>영전 보내기</button><button class="btn ghost" data-ledger>내역 보기</button></div></div>
+        <div id="cn-led"></div>
+      </section>
 
       <section class="my-sec">
         <header><h2>내 캐릭터</h2><span class="label">${Object.entries(ST).map(([k, v]) => `${v[1]} ${mine.filter(c => (c.status || 'published') === k).length}`).join(' · ')}</span></header>
@@ -143,9 +170,48 @@ App.ready.then(async user => {
       catch (ex) { $('#sp-err', box).textContent = ex.message; }
     };
   }
+  /* 영전 보내기: 받을 사람 · 얼마 · 한마디 → 한 번 더 확인 */
+  async function sendCoins() {
+    const [ps, w] = await Promise.all([Store.profiles(), Store.wallet()]);
+    const others = ps.filter(p => p.id !== user.id && (p.approval || 'approved') === 'approved').sort((a, b) => String(a.nickname).localeCompare(String(b.nickname), 'ko'));
+    const box = openModal(`<h2>영전 보내기</h2>
+      <p class="hint-text">가진 영전 <b>${Number(w.coins || 0).toLocaleString()}</b> · 보내면 되돌릴 수 없어요${user.grade === 'admin' ? '' : ' · 하루에 두 명까지 보낼 수 있어요 (같은 사람에겐 여러 번 돼요)'}</p>
+      <label class="field"><span>받을 사람</span><select id="cs-to"><option value="">골라 주세요</option>${others.map(p => `<option value="${esc(p.id)}">${esc(p.nickname)}</option>`).join('')}</select></label>
+      <label class="field"><span>보낼 영전</span><input id="cs-n" type="number" min="1" step="1" inputmode="numeric" placeholder="예) 500"></label>
+      <label class="field"><span>한마디 <small>선택 · 40자 · 받는 사람 내역에 보여요</small></span><input id="cs-m" maxlength="40" placeholder="예) 지난번 고마워"></label>
+      <p class="err-text" id="cs-err"></p>
+      <div class="modal-foot"><button type="button" class="btn ghost" data-cancel>취소</button><button type="button" class="btn" id="cs-ok">보내기</button></div>`);
+    $('[data-cancel]', box).onclick = closeModal;
+    $('#cs-ok', box).onclick = async () => {
+      const to = $('#cs-to', box).value, n = Math.floor(Number($('#cs-n', box).value) || 0), msg = $('#cs-m', box).value.trim(), err = $('#cs-err', box);
+      if (!to) return err.textContent = '받을 사람을 골라 주세요.';
+      if (n < 1) return err.textContent = '보낼 영전을 적어 주세요.';
+      if (n > (w.coins || 0)) return err.textContent = '영전이 모자라요.';
+      const name = (others.find(p => p.id === to) || {}).nickname || '?';
+      if (!await askConfirm(`${name} 님에게 ${n.toLocaleString()} 영전을 보낼까요?\n보내면 되돌릴 수 없어요`)) return;
+      $('#cs-ok', box).disabled = true;
+      try { await Store.coinSend(to, n, msg); closeModal(); toast(`${name} 님에게 ${n.toLocaleString()} 영전을 보냈어요`); render(); }
+      catch (ex) { err.textContent = ex.message; $('#cs-ok', box).disabled = false; }
+    };
+  }
+  /* 영전 내역: 누를 때만 한 번 받아 와요 · 전체 / 들어옴 / 나감 */
+  let ledger = null, ledF = 'all';
+  async function showLedger() {
+    const el = $('#cn-led'); if (!el) return;
+    if (!ledger) { el.innerHTML = '<div class="empty">불러오는 중…</div>'; try { ledger = await Store.coinLedger(); } catch (ex) { el.innerHTML = `<div class="empty">${esc(ex.message)}</div>`; return; } }
+    const rows = ledger.filter(r => ledF === 'all' || (ledF === 'in' ? r.delta > 0 : r.delta < 0));
+    const sum = k => ledger.filter(r => k === 'in' ? r.delta > 0 : r.delta < 0).reduce((a, r) => a + r.delta, 0);
+    el.innerHTML = `<div class="cn-led">
+      <div class="cn-tabs">${[['all', '전체'], ['in', `들어옴 +${sum('in').toLocaleString()}`], ['out', `나감 ${sum('out').toLocaleString()}`]].map(([k, l]) => `<button class="${ledF === k ? 'on' : ''}" data-lf="${k}">${l}</button>`).join('')}</div>
+      ${rows.length ? `<ul>${rows.map(r => `<li><time>${when(r.at)}</time><span class="k">${esc(r.kind)}</span><span class="m">${esc(r.memo || '')}</span><b class="${r.delta > 0 ? 'p' : 'n'}">${r.delta > 0 ? '+' : ''}${Number(r.delta).toLocaleString()}</b><small>${Number(r.bal).toLocaleString()}</small></li>`).join('')}</ul>`
+        : '<div class="empty">아직 내역이 없어요 · 이제부터 영전이 들어오고 나갈 때마다 여기 쌓여요</div>'}</div>`;
+  }
   root.addEventListener('click', async e => {
     const t = e.target.closest('button'); if (!t) return;
     try {
+      if (t.matches('[data-send]')) return sendCoins();
+      if (t.matches('[data-ledger]')) { ledger = null; return showLedger(); }
+      if (t.dataset.lf) { ledF = t.dataset.lf; return showLedger(); }
       if (t.matches('[data-new]')) return CharEditor.open();
       if (t.matches('[data-profile]')) return editProfile();
       if (t.dataset.stat) return statPick(t.dataset.stat);
