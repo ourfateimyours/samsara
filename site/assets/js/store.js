@@ -289,6 +289,8 @@
       },
       async statAllocate(me, char, alloc) { return ok(await sb.rpc('stat_allocate', { p_char: char, p_alloc: alloc })); },   // 추가 스탯 배분 (확정 · 되돌릴 수 없음)
       async giveCoins(me, nick, to, amount, note) { return ok(await sb.rpc('admin_give_coins', { p_user: to, p_amount: parseInt(amount, 10) || 0, p_note: String(note || '').slice(0, 60) })); },
+      async coinSend(me, to, amount, msg) { return ok(await sb.rpc('coin_send', { p_to: to, p_amount: parseInt(amount, 10) || 0, p_msg: String(msg || '').slice(0, 40) })); },
+      async coinLedger(me) { return ok(await sb.from('coin_ledger').select('delta,bal,kind,memo,at').order('at', { ascending: false }).limit(200)); },   // 내 것만 (서버 규칙) · 최근 30일
       async equip(me, kind, id) { return ok(await sb.rpc('equip_item', { p_kind: kind, p_id: id || null })); },
       async useSnack() { const r = ok(await sb.rpc('use_snack')); return Object.assign({}, r, { wallet: Object.assign(emptyWallet(), r.wallet || {}), rewards: r.rewards || [] }); },
       async catWish(me, kind, to, msg) { const r = ok(await sb.rpc('cat_wish', { p_kind: kind, p_to: to || null, p_msg: String(msg || '').slice(0, 120) })); return Object.assign({}, r, { wallet: Object.assign(emptyWallet(), r.wallet || {}) }); },
@@ -624,6 +626,9 @@
     async giftBulk(ids, note) { await this.requireAdmin(); return B.giftBulk(ids, note); },
     async coinNotesSeen() { const u = await this.user(); if (u) return B.coinNotesSeen(u.id); },
     async giveCoins(to, amount, note) { await this.requireStaff(); const u = await this.user(); dropBadges(); return B.giveCoins(u.id, u.nickname, to, amount, note); },
+    /* 송금 (회원끼리) · 영전 내역 (마이페이지에서 열 때만 받아요) */
+    async coinSend(to, amount, msg) { const u = await this.user(); if (!u) throw new Error('로그인이 필요해요.'); dropBadges(); return Object.assign(emptyWallet(), await B.coinSend(u.id, to, amount, msg)); },
+    async coinLedger() { const u = await this.user(); if (!u) return []; return B.coinLedger(u.id); },
     /* 칭호 + 스탯 보너스 계산: 칭호에 걸린 스탯 + 그 캐릭터에 쓴 스탯 증가권 */
     // base: 캐릭터 원래 스탯 { 행운: 30 } · '행운%' 처럼 % 가 붙은 칭호는 가지고만 있어도 (원래 + 증가권) 의 % 만큼 더해요
     statBonus(badge, items, charId, base) {
