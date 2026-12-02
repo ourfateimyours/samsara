@@ -537,10 +537,9 @@ App.ready.then(async user => {
     const r = e.target.closest('.row'); if (!r || !st.me) return;
     openId = r.dataset.id; qty = 1; drawTrade(); trb.classList.add('on');
   });
-  /* 영전이 0 이하면: 1000 영전 대여 (빚은 0 으로 정리 · 끝날 때 번 영전의 35% 를 가져가요) */
   wal.addEventListener('click', async e => {
     const b = e.target.closest('[data-loan]'); if (!b) return;
-    if (!await askConfirm('1000 영전을 대여하시겠습니까?\n대신 이자가 있습니다 · 장이 끝날 때 번 영전의 35%를 가져가요\n증권 안에서만 0원으로 치고 1000 영전으로 시작해요\n장이 끝나면 남은 돈이 원래 영전(빚)에 더해져요')) return;
+    if (!await askConfirm('1000 영전을 대여하시겠습니까?\n대신 이자가 있습니다 · 장이 끝날 때 번 영전의 35%를 가져가요\n지금 가진 영전(빚)은 그대로 두고 증권 안에서만 1000 영전으로 시작해요\n장이 끝나면 남은 돈이 원래 영전에 더해져요')) return;
     b.disabled = true;
     try { st = await Store.stockLoan(); draw(); toast('1000 영전을 빌렸어요'); } catch (ex) { toast(ex.message, 'err'); b.disabled = false; }
   });
