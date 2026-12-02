@@ -301,7 +301,7 @@ html:has(body.stock-page) { background: #fbfdff; }
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/config.js"></script>
-<script src="assets/js/store.js?v=1202"></script>
+<script src="assets/js/store.js?v=1203"></script>
 <script src="assets/js/common.js"></script>
 <script>
 App.ready.then(async user => {
@@ -473,7 +473,7 @@ App.ready.then(async user => {
     const r = real ? (me.spent > 0 ? Math.round((me.got + ev - me.spent) / me.spent * 1000) / 10 : 0) : pct(me.cash + ev, board().start || 100000);
     wal.hidden = false;
     const loanBtn = me.can_loan ? `<button class="loan" data-loan style="margin-left:8px;padding:5px 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font-size:12px;cursor:pointer">1000 영전 빌리기</button>` : me.loan ? `<small style="display:block;margin-top:2px;opacity:.75">대여 ${fmt(me.loan)} · 끝나면 남은 돈이 원래 영전에 더해져요 · 번 돈의 35%는 이자</small>` : '';
-    wal.innerHTML = `<div class="wal-in gl"><div class="me">${head(me.head)}</div><div><small>${real ? (me.cap ? '쓸 수 있는 영전 · 최대 50,000' : '내 영전') : '남은 돈'}</small><b>${fmt(me.cash)}</b>${loanBtn}</div><div><small>주식 평가</small><b>${fmt(ev)}</b></div><div class="sp"></div>
+    wal.innerHTML = `<div class="wal-in gl"><div class="me">${head(me.head)}</div><div><small>${real ? (me.cap ? `쓸 수 있는 영전 · 최대 ${fmt(me.cap_n || 50000)}` : '내 영전') : '남은 돈'}</small><b>${fmt(me.cash)}</b>${loanBtn}</div><div><small>주식 평가</small><b>${fmt(ev)}</b></div><div class="sp"></div>
       <div style="text-align:right"><small>${esc(me.name)} 수익률</small><b class="${cls(r)}">${sign(r)}</b></div></div>`;
   };
   const drawTrade = () => {
@@ -507,6 +507,7 @@ App.ready.then(async user => {
     try { mine = (await Store.myCharacters()).filter(c => c.published_at); } catch (e) {}
     sx.innerHTML = `<div class="pick gl"><span class="eb">Samsara Securities ✦ 三娑罗證券</span><h1>삼사라 증권</h1>
       <p>투자할 내 캐릭터를 골라 주세요<br><small style="color:var(--sub)">이벤트 동안 바꿀 수 없어요 · ${board().real ? '<b>내 영전</b>으로 사고팔아요 · 파산하면 넣은 영전이 그대로 사라져요' : `이벤트 돈 ${fmt(board().start || 100000)}원으로 시작해요`} · ${board().real ? '끝나면 번 영전에 따라 캐릭터에게 재력 +1 ~ +5' : '끝나면 수익률 상위 10명 캐릭터에게 재력 +1'}</small></p>
+      ${board().real ? `<label style="display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0 14px;font-size:14px;color:var(--tx)">얼마 갖고 할래요?<input id="capv" type="number" min="1000" max="50000" step="1000" value="10000" inputmode="numeric" style="width:110px;padding:7px 10px;border-radius:10px;border:1px solid var(--ln);background:transparent;color:inherit;font:inherit;text-align:right">영전</label><p style="margin:-8px 0 12px"><small style="color:var(--sub)">1,000 ~ 50,000 · 이만큼만 증권에 넣을 수 있어요 · 한 번 정하면 이번 장 동안 못 바꿔요</small></p>` : ''}
       <ul>${mine.map(c => `<li><button data-join="${esc(c.id)}">${head(c.data.head || '')}${esc(c.data.name || '?')}</button></li>`).join('') || '<li class="fl">게시된 내 캐릭터가 있어야 참여할 수 있어요.</li>'}</ul></div>`;
   };
   const drawShut = b => {
@@ -533,7 +534,15 @@ App.ready.then(async user => {
 
   sx.addEventListener('click', async e => {
     const j = e.target.closest('[data-join]');
-    if (j) { j.disabled = true; try { st = await Store.stockJoin(j.dataset.join); draw(); } catch (ex) { toast(ex.message, 'err'); j.disabled = false; } return; }
+    if (j) {
+      let cap = null;
+      if ($('#capv')) {
+        cap = Math.floor(+$('#capv').value || 0);
+        if (cap < 1000 || cap > 50000) return toast('1,000 ~ 50,000 사이로 적어 주세요', 'err');
+        if (!await askConfirm(`${fmt(cap)} 영전으로 시작할까요?\n이만큼만 증권에 넣을 수 있어요\n이번 장 동안은 바꿀 수 없어요`)) return;
+      }
+      j.disabled = true; try { st = await Store.stockJoin(j.dataset.join, cap); draw(); } catch (ex) { toast(ex.message, 'err'); j.disabled = false; } return;
+    }
     const r = e.target.closest('.row'); if (!r || !st.me) return;
     openId = r.dataset.id; qty = 1; drawTrade(); trb.classList.add('on');
   });
