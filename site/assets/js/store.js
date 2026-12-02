@@ -315,6 +315,8 @@
       async stockJoin(me, charId, cap) { return ok(await sb.rpc('stock_join', cap ? { p_char: charId, p_cap: cap } : { p_char: charId })); },
       async stockTrade(me, charId, qty) { return ok(await sb.rpc('stock_trade', { p_char: charId, p_qty: qty })); },
       async stockLoan(me) { return ok(await sb.rpc('stock_loan')); },
+      async stockPosOpen(me, charId, side, lev, qty) { return ok(await sb.rpc('stock_pos_open', { p_char: charId, p_side: side, p_lev: lev, p_qty: qty })); },
+      async stockPosClose(me, id) { return ok(await sb.rpc('stock_pos_close', { p_id: id })); },
       stockSub(cb) {
         const ch = sb.channel('stock-board').on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'stock_board' }, p => { if (p && p.new && p.new.data) cb(p.new.data); }).subscribe();
         return { stop() { sb.removeChannel(ch); } };
@@ -683,6 +685,8 @@
     async stockJoin(charId, cap) { const u = await this.user(); if (!u) throw new Error('로그인이 필요해요.'); return B.stockJoin(u.id, charId, cap); },
     async stockTrade(charId, qty) { const u = await this.user(); if (!u) throw new Error('로그인이 필요해요.'); return B.stockTrade(u.id, charId, qty); },
     async stockLoan() { const u = await this.user(); if (!u) throw new Error('로그인이 필요해요.'); dropBadges(); return B.stockLoan(u.id); },
+    async stockPosOpen(charId, side, lev, qty) { const u = await this.user(); if (!u) throw new Error('로그인이 필요해요.'); return B.stockPosOpen(u.id, charId, side, lev, qty); },
+    async stockPosClose(id) { const u = await this.user(); if (!u) throw new Error('로그인이 필요해요.'); return B.stockPosClose(u.id, id); },
     stockSub(cb) { return B.stockSub(cb); },
     async stockAdmin() { await this.requireAdmin(); return B.stockAdmin(); },
     async stockOpen(ends, cash) { await this.requireAdmin(); drop('settings'); cachedSettings = null; return B.stockOpen(ends, cash); },
