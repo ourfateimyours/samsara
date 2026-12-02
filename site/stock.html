@@ -287,7 +287,30 @@ html:has(body.stock-page) { background: #fbfdff; }
   .bs-l { top: 12cqw; width: 46cqw; } .bs-cap { font-size: 2.2cqw; } .bs-nm { font-size: 9.5cqw; } .bs-sb { font-size: 3cqw; } .bs-ln { margin: 2.4cqw 0; } .bs-ms { font-size: 3.3cqw; }
   .bs-r { top: 12cqw; } .bs-r small { font-size: 2.2cqw; } .bs-r b { font-size: 7.5cqw; } .bs-chg { font-size: 2.6cqw; } .bs-bb { font-size: 4.6cqw; } .bs-day { font-size: 2.1cqw; }
   .bs-tk { height: 8.4cqw; } .bs-tk-in { font-size: 3cqw; } .bs-tk-in .s { font-size: 2.2cqw; } .bs-face { bottom: 8.4cqw; }
-}</style>
+}
+.lv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.lv-row.lv3 { grid-template-columns: repeat(3, 1fr); }
+.lv-row button { height: 38px; border-radius: 12px; border: 1px solid rgba(150,175,195,.3); background: rgba(255,255,255,.9); color: var(--sub); font: 700 13.5px var(--sans); cursor: pointer; }
+.lv-row button.on.up { background: var(--up); border-color: var(--up); color: #fff; }
+.lv-row button.on.dn { background: var(--dn); border-color: var(--dn); color: #fff; }
+.lv-row button.on.ac { background: var(--tx); border-color: var(--tx); color: #fff; }
+.lv-row.tabs { margin-top: 2px; }
+.lv-sum { margin-bottom: 6px; }
+.lv-ex { font-size: 11.5px; color: var(--sub); margin: 0 0 10px; line-height: 1.5; }
+.acts.one { grid-template-columns: 1fr; }
+.pd-lock { box-sizing: border-box; width: 100%; margin: 0 0 10px; padding: 10px 14px; border-radius: 14px; text-align: center; color: #e0476d; background: rgba(255,95,133,.08); border: 1px dashed rgba(255,95,133,.45); }
+.pd-lock b { display: block; font: 700 13px var(--sans); word-break: keep-all; }
+.pd-lock small { display: block; margin-top: 2px; font: 600 11px var(--sans); opacity: .8; }
+.pos-hd { margin: 14px 0 6px; font: 700 12px var(--sans); color: var(--sub); }
+.pos { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid rgba(150,175,195,.22); border-radius: 12px; background: rgba(255,255,255,.8); margin-bottom: 6px; font-size: 11.5px; color: var(--sub); }
+.pos .ptag { font: 800 11px var(--sans); text-align: center; line-height: 1.3; min-width: 38px; }
+.pos .ptag.up { color: var(--up); } .pos .ptag.dn { color: var(--dn); }
+.pos .pi { flex: 1; min-width: 0; } .pos .pi b { display: block; color: var(--tx); font-size: 12.5px; }
+.pos .pv { text-align: right; } .pos .pv b { display: block; font-size: 13.5px; }
+.pos .up { color: var(--up); } .pos .dn { color: var(--dn); }
+.pos button { padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(150,175,195,.4); background: #fff; color: var(--tx); font: 700 12px var(--sans); cursor: pointer; }
+.pos button:disabled { opacity: .4; cursor: default; }
+</style>
 </head>
 <body data-page="stock" class="stock-page" data-nofooter>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -301,7 +324,7 @@ html:has(body.stock-page) { background: #fbfdff; }
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/config.js"></script>
-<script src="assets/js/store.js?v=1203"></script>
+<script src="assets/js/store.js?v=1204"></script>
 <script src="assets/js/common.js"></script>
 <script>
 App.ready.then(async user => {
@@ -409,13 +432,21 @@ App.ready.then(async user => {
   let skew = 0, lastFetch = 0;   // skew: 서버 시계 - 내 시계 (내 시계가 틀려도 정각에 한 번만 받게)
   const now = () => Date.now() + skew;
   // 내가 갖고 있던 종목이 상장폐지됐으면 한 번 알려 줘요 (화면 안에서만)
-  const crashNote = had => { (had || []).forEach(h => { if ((st.me && st.me.hold || []).some(x => x.id === h.id)) return; const s = live().find(x => x.id === h.id); if (s && s.x) toast(s.x === '청산' ? `${h.n} 청산 · ${h.q}주를 30%에 정산받았어요` : `${h.n} 파산 · ${h.q}주가 휴지조각이 됐어요`, 'err'); }); };
-  const load = async () => { lastFetch = Date.now(); const had = st && st.me && st.me.hold; const before = {}; ((st && st.board && st.board.live) || []).forEach(s => { before[s.id] = s.p; }); try { st = await Store.stockView(); crashNote(had); if (st && st.now) skew = Date.parse(st.now) - Date.now(); ((st.board && st.board.live) || []).forEach(s => { if (before[s.id] && before[s.id] !== s.p) hits[s.id] = s.p > before[s.id] ? 'up' : 'dn'; }); } catch (e) { sx.innerHTML = `<p class="shut gl">${esc(e.message || e)}</p>`; return; } draw(); checkBig(); };
+  const posNote = had => { (had || []).forEach(h => { if (closed[h.pid] || ((st.me && st.me.pos) || []).some(x => x.pid === h.pid)) return; const s = live().find(x => x.id === h.id);
+    toast(s && s.x ? `${h.n} ${s.x} · ${h.side === 'L' ? '레버리지' : '공매도'} ${h.lev}배가 정리됐어요` : `${h.n} ${h.side === 'L' ? '레버리지' : '공매도'} ${h.lev}배 강제 청산 · 넣은 ${fmt(h.m)}을 다 잃었어요`, s && s.x && h.side === 'S' ? undefined : 'err'); }); };
+  const crashNote = (had, hadPos) => { posNote(hadPos); (had || []).forEach(h => { if ((st.me && st.me.hold || []).some(x => x.id === h.id)) return; const s = live().find(x => x.id === h.id); if (s && s.x) toast(s.x === '청산' ? `${h.n} 청산 · ${h.q}주를 30%에 정산받았어요` : `${h.n} 파산 · ${h.q}주가 휴지조각이 됐어요`, 'err'); }); };
+  const load = async () => { lastFetch = Date.now(); const had = st && st.me && st.me.hold, hadPos = st && st.me && st.me.pos; const before = {}; ((st && st.board && st.board.live) || []).forEach(s => { before[s.id] = s.p; }); try { st = await Store.stockView(); crashNote(had, hadPos); if (st && st.now) skew = Date.parse(st.now) - Date.now(); ((st.board && st.board.live) || []).forEach(s => { if (before[s.id] && before[s.id] !== s.p) hits[s.id] = s.p > before[s.id] ? 'up' : 'dn'; }); } catch (e) { sx.innerHTML = `<p class="shut gl">${esc(e.message || e)}</p>`; return; } draw(); checkBig(); };
   const board = () => (st && st.board) || {};
   const live = () => board().live || [];
   const news = () => board().news || [];
-  const stockOf = id => live().find(s => s.id === id) || ((st.me && st.me.hold) || []).map(h => ({ id: h.id, n: h.n, h: h.h, c: h.c, p: h.p, hist: [], off: true })).find(s => s.id === id);
-  const priceOf = id => { const s = live().find(x => x.id === id); return s ? s.p : (((st.me && st.me.hold) || []).find(h => h.id === id) || {}).p || 0; };
+  const myAll = () => ((st.me && st.me.hold) || []).concat((st.me && st.me.pos) || []);
+  const stockOf = id => live().find(s => s.id === id) || myAll().map(h => ({ id: h.id, n: h.n, h: h.h, c: h.c, p: h.p, hist: [], off: true })).find(s => s.id === id);
+  const priceOf = id => { const s = live().find(x => x.id === id); return s ? s.p : (myAll().find(h => h.id === id) || {}).p || 0; };
+  const levOn = () => !!board().lev;
+  let mode = 'B', lev = 2, closed = {};
+  const posVal = h => Math.max(0, h.m + (h.side === 'L' ? 1 : -1) * (priceOf(h.id) / h.e - 1) * h.m * h.lev);
+  const liqOf = h => h.side === 'L' ? h.e * (1 - 1 / h.lev) : h.e * (1 + 1 / h.lev);
+  const posTxt = id => { const o = ((st.me.hold || []).find(h => h.id === id) || {}).q; return (o ? [`내 주식 ${o}주`] : []).concat((st.me.pos || []).filter(h => h.id === id).map(h => `${h.side === 'L' ? '▲ 레버리지' : '▼ 공매도'} ${h.lev}배 ${h.q}주`)).join(' · '); };
   const soon = n => news().length && n.at === news()[0].at;   // 방금 들어온 소식 (반짝이기만)
 
   const draw = () => {
@@ -451,8 +482,8 @@ App.ready.then(async user => {
     const key = [hot && hot.id, b.best && b.best.n, b.worst && b.worst.n].join('|');
     if (lastLed && key !== lastLed) $$('#led > div').forEach(d => d.classList.add('flash'));
     lastLed = key;
-    const row = (s, i, off) => { const ch = pct(s.p, BASE), th = s.top, mine = ((st.me.hold || []).find(h => h.id === s.id) || {}).q;
-      const my = mine ? ` · <strong class="mine">내 주식 ${mine}주</strong>` : '';
+    const row = (s, i, off) => { const ch = pct(s.p, BASE), th = s.top, mine = levOn() ? posTxt(s.id) : ((st.me.hold || []).find(h => h.id === s.id) || {}).q;
+      const my = mine ? ` · <strong class="mine">${levOn() ? mine : `내 주식 ${mine}주`}</strong>` : '';
       if (s.x) { const bk = s.x !== '청산', was = (s.hist || []).slice(-2)[0] || 0;   // 상장폐지: 파산은 흑백 · 청산은 세피아
         return `<div class="row ${bk ? 'x-bk' : 'x-lq'}" data-id="${esc(s.id)}"><span class="rk">·</span>${head(s.h, 'av')}
           <div class="nm"><b>${esc(s.n)}</b><span>${bk ? '상장폐지 · 주식이 휴지조각이 됐어요' : '상장폐지 · 갖고 있던 사람은 30%를 돌려받았어요'}</span></div><span></span>
@@ -463,21 +494,72 @@ App.ready.then(async user => {
         ${off ? '<span></span>' : mini(s.hist, ch >= 0)}
         <div class="px"><b class="${cls(ch)}">${fmt(s.p)}</b><span class="${cls(ch)}">${sign(ch)}</span></div></div>`; };
     $('#lst').innerHTML = [...L].sort((a, z) => (!!a.x - !!z.x) || z.p - a.p).map((s, i) => row(s, i)).join('');   // 상장폐지 종목은 맨 아래
-    const offs = (st.me.hold || []).filter(h => !L.some(s => s.id === h.id));
-    $('#mine').innerHTML = offs.length ? `<section class="brd gl"><div class="brd-hd"><b class="ttl">MY</b><span class="spk">✦</span><b>지난 시간 종목</b><small>내가 가진 주식 · 팔기만 돼요</small></div>${offs.map(h => row({ id: h.id, n: h.n, h: h.h, c: h.c, p: h.p }, 0, true)).join('')}</section>` : '';
+    const offs = myAll().filter((h, i, a) => !L.some(s => s.id === h.id) && a.findIndex(x => x.id === h.id) === i);
+    $('#mine').innerHTML = offs.length ? `<section class="brd gl"><div class="brd-hd"><b class="ttl">MY</b><span class="spk">✦</span><b>지난 시간 종목</b><small>${levOn() ? '내가 가진 것 · 팔기 · 정리만 돼요' : '내가 가진 주식 · 팔기만 돼요'}</small></div>${offs.map(h => row({ id: h.id, n: h.n, h: h.h, c: h.c, p: h.p }, 0, true)).join('')}</section>` : '';
     hits = {}; drawWallet(); drawTrade();
   };
   const drawWallet = () => {
+    if (levOn()) {
+      const me = st.me, ev = (me.hold || []).reduce((a, h) => a + h.q * priceOf(h.id), 0) + (me.pos || []).reduce((a, h) => a + posVal(h), 0), r = pct(me.cash + ev, board().start || 100000);
+      wal.hidden = false;
+      wal.innerHTML = `<div class="wal-in gl"><div class="me">${head(me.head)}</div><div><small>가짜 돈</small><b>${fmt(me.cash)}</b></div><div><small>주식 · 건 돈 평가</small><b>${fmt(ev)}</b></div><div class="sp"></div>
+        <div style="text-align:right"><small>${esc(me.name)} 수익률</small><b class="${cls(r)}">${sign(r)}</b></div></div>`;
+      return;
+    }
     // 진짜 영전: 수익률 = (판 돈 + 지금 주식 값 − 산 돈) ÷ 산 돈 (예전 이벤트 돈 방식이면 처음 돈 대비)
-    const me = st.me, ev = (me.hold || []).reduce((a, h) => a + h.q * priceOf(h.id), 0), real = me.spent != null;
+    const me = st.me, ev = (me.hold || []).reduce((a, h) => a + h.q * priceOf(h.id), 0), real = me.spent != null && !board().fake;
     const r = real ? (me.spent > 0 ? Math.round((me.got + ev - me.spent) / me.spent * 1000) / 10 : 0) : pct(me.cash + ev, board().start || 100000);
     wal.hidden = false;
     const loanBtn = me.can_loan ? `<button class="loan" data-loan style="margin-left:8px;padding:5px 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font-size:12px;cursor:pointer">1000 영전 빌리기</button>` : me.loan ? `<small style="display:block;margin-top:2px;opacity:.75">대여 ${fmt(me.loan)} · 끝나면 남은 돈이 원래 영전에 더해져요 · 번 돈의 35%는 이자</small>` : '';
-    wal.innerHTML = `<div class="wal-in gl"><div class="me">${head(me.head)}</div><div><small>${real ? (me.cap ? `쓸 수 있는 영전 · 최대 ${fmt(me.cap_n || 50000)}` : '내 영전') : '남은 돈'}</small><b>${fmt(me.cash)}</b>${loanBtn}</div><div><small>주식 평가</small><b>${fmt(ev)}</b></div><div class="sp"></div>
+    wal.innerHTML = `<div class="wal-in gl"><div class="me">${head(me.head)}</div><div><small>${real ? (me.cap ? `쓸 수 있는 영전 · 최대 ${fmt(me.cap_n || 50000)}` : '내 영전') : board().fake ? '가짜 돈' : '남은 돈'}</small><b>${fmt(me.cash)}</b>${loanBtn}</div><div><small>주식 평가</small><b>${fmt(ev)}</b></div><div class="sp"></div>
       <div style="text-align:right"><small>${esc(me.name)} 수익률</small><b class="${cls(r)}">${sign(r)}</b></div></div>`;
+  };
+  const drawLev = () => {
+    const s = stockOf(openId); if (!s) { closeTrade(); return; }
+    const isLive = live().some(x => x.id === s.id), ch = pct(s.p, BASE), pts = series(s.hist), mine = (st.me.pos || []).filter(h => h.id === s.id);
+    const own = ((st.me.hold || []).find(h => h.id === s.id) || {}).q || 0;
+    const maxB = isLive && s.p > 0 ? Math.min(50, Math.floor(st.me.cash / (s.p * 1.03))) : 0;
+    const maxL = isLive && s.p > 0 ? Math.min(50, Math.floor(st.me.cash / (s.p * (1 + .03 * lev)))) : 0;
+    if (!isLive && mode !== 'B') mode = 'B';
+    if (mode === 'L' && lev < 2) lev = 2;
+    qty = Math.max(1, Math.min(qty, 50));
+    $('#tr').classList.toggle('x-bk', !!s.x && s.x !== '청산'); $('#tr').classList.toggle('x-lq', s.x === '청산');
+    if (s.x) { const bk = s.x !== '청산';
+      $('#tr').innerHTML = `<div class="tr-grab"></div><div class="tr-hd">${head(s.h)}<div><b>${esc(s.n)}</b><span>상장폐지</span></div></div><div class="tr-px"><b>0</b><span class="xb ${bk ? 'bk' : 'lq'}">${bk ? '파산' : '청산'}</span></div><div style="height:14px"></div>`; return; }
+    const pos = mine.map(h => { const v = posVal(h), g = v - h.m, gr = g / h.m * 100;
+      return `<div class="pos"><span class="ptag ${h.side === 'L' ? 'up' : 'dn'}">${h.side === 'L' ? '▲ 레버' : '▼ 공매'}<br>${h.lev}배</span><div class="pi"><b>${h.q}주 · 넣은 돈 ${fmt(h.m)}</b><span>걸 때 ${fmt(h.e)} · 강제 청산 ${fmt(liqOf(h))}</span></div>
+        <div class="pv"><b class="${cls(gr)}">${g >= 0 ? '+' : ''}${fmt(g)}</b><span class="${cls(gr)}">${sign(gr)}</span></div><button data-close="${h.pid}" ${s.sc ? 'disabled' : ''}>정리</button></div>`; }).join('');
+    const posBox = mine.length ? `<div class="pos-hd">이 종목에 건 레버리지 · 공매도 · 정리할 때 받는 돈에 수수료가 붙어요</div>${pos}` : '';
+    const tabs = isLive ? `<div class="lv-row lv3 tabs"><button data-mode="B" class="${mode === 'B' ? 'on ac' : ''}">주식</button><button data-mode="L" class="${mode === 'L' ? 'on up' : ''}">▲ 레버리지</button><button data-mode="S" class="${mode === 'S' ? 'on dn' : ''}">▼ 공매도</button></div>` : '';
+    const qrow = s.sc ? '' : `<div class="qty"><button data-q="-1" aria-label="하나 빼기">−</button><div class="n">${qty}</div><button data-q="1" aria-label="하나 더">+</button><button class="q" data-q="10">+10</button></div>`;
+    const top = `<div class="tr-grab"></div>
+      <div class="tr-hd">${head(s.h)}<div><b>${esc(s.n)}</b><span>${!isLive ? '이번 시간 종목이 아니에요 · 팔기 · 정리만 돼요' : s.top ? `최대 주주 ${esc(s.top.n)} ${s.top.q}주` : '아직 주주 없음'}</span></div></div>
+      <div class="tr-px"><b>${fmt(s.p)}</b><span class="${cls(ch)}">${arrow(ch)} ${fmt(Math.abs(s.p - BASE))} (${sign(ch)})<small>시작가 대비</small></span></div>
+      ${isLive ? big(s.hist, ch >= 0) : '<div style="height:12px"></div>'}`;
+    const lock = s.sc ? '<div class="sc-lock">사이드카 발동 · 다음 시세 반영까지 거래가 멈췄어요</div>' : '';
+    if (mode === 'B') {
+      $('#tr').innerHTML = `${top}
+        <div class="tr-info">${isLive ? `<div>최고<b class="up">${fmt(Math.max(...pts))}</b></div><div>최저<b class="dn">${fmt(Math.min(...pts))}</b></div>` : ''}<div>내 주식<b>${own}주</b></div><div>살 수 있음<b>${maxB}주</b></div></div>
+        ${tabs}${qrow}
+        ${lock || `<div class="acts"><button class="b" ${maxB < qty ? 'disabled' : ''}>${qty}주 사기<small>수수료 ${fmt(Math.ceil(s.p * qty * 1.03) - Math.ceil(s.p * qty))}원</small></button><button class="s" ${own < qty ? 'disabled' : ''}>${qty}주 팔기<small>수수료 ${fmt(feeOf(s.p * qty))}원</small></button></div>`}
+        ${posBox}`;
+      return;
+    }
+    const L = mode === 'L', stake = s.p * qty, fee = Math.ceil(stake * lev * .03), lp = L ? s.p * (1 - 1 / lev) : s.p * (1 + 1 / lev);
+    $('#tr').innerHTML = `${top}
+      <div class="tr-info"><div>최고<b class="up">${fmt(Math.max(...pts))}</b></div><div>최저<b class="dn">${fmt(Math.min(...pts))}</b></div><div>건 것<b>${mine.length}개</b></div><div>걸 수 있음<b>${maxL}주</b></div></div>
+      ${tabs}
+      <div class="lv-row ${L ? '' : 'lv3'}">${(L ? [2, 3] : [1, 2, 3]).map(k => `<button data-lev="${k}" class="${lev === k ? 'on ' + (L ? 'up' : 'dn') : ''}">${k}배</button>`).join('')}</div>
+      ${qrow}
+      <div class="tr-info lv-sum"><div>넣는 돈<b>${fmt(stake)}</b></div><div>움직이는 돈<b>${fmt(stake * lev)}</b></div><div>강제 청산 가격<b class="${L ? 'dn' : 'up'}">${fmt(lp)}</b></div><div>1% 움직이면<b>${fmt(stake * lev * .01)}</b></div></div>
+      <p class="lv-ex">${L ? `가격이 오르면 ${lev}배로 벌어요 · ${Math.round(100 / lev)}% 떨어지면 넣은 돈을 다 잃고 저절로 정리돼요` : `가격이 떨어지면 ${lev}배로 벌어요 · ${Math.round(100 / lev)}% 오르면 넣은 돈을 다 잃고 저절로 정리돼요 · 파산하면 넣은 돈의 ${lev + 1}배를 받아요`}</p>
+      ${lock || (s.pd ? '<div class="pd-lock"><b>소식이 나와서 다음 시세 반영까지 못 걸어요</b><small>이미 건 것은 그대로예요</small></div>' : '')}
+      ${lock ? '' : `<div class="acts one"><button class="${L ? 'b' : 's'}" data-go ${maxL < qty || s.pd ? 'disabled' : ''}>${L ? `▲ 레버리지 ${lev}배로 걸기` : `▼ 공매도 ${lev}배로 걸기`}<small>수수료 ${fmt(fee)}원 · 움직이는 돈의 3%</small></button></div>`}
+      ${posBox}`;
   };
   const drawTrade = () => {
     if (!openId || !st.me) return;
+    if (levOn()) return drawLev();
     const s = stockOf(openId); if (!s) { closeTrade(); return; }
     const isLive = live().some(x => x.id === s.id), ch = pct(s.p, BASE), mine = ((st.me.hold || []).find(h => h.id === s.id) || {}).q || 0;
     const maxBuy = isLive && s.p > 0 ? Math.min(50, Math.floor(st.me.cash / (s.p * buyRate()))) : 0, pts = series(s.hist);
@@ -497,20 +579,28 @@ App.ready.then(async user => {
       ${isLive ? big(s.hist, ch >= 0) : '<div style="height:12px"></div>'}
       <div class="tr-info">${isLive ? `<div>최고<b class="up">${fmt(Math.max(...pts))}</b></div><div>최저<b class="dn">${fmt(Math.min(...pts))}</b></div>` : ''}<div>내 주식<b>${mine}주</b></div><div>살 수 있음<b>${maxBuy}주</b></div></div>
       ${s.sc ? '' : `<div class="qty"><button data-q="-1" aria-label="하나 빼기">−</button><div class="n">${qty}</div><button data-q="1" aria-label="하나 더">+</button><button class="q" data-q="10">+10</button></div>`}
-      ${s.sc ? '<div class="sc-lock">사이드카 발동 · 다음 시세 반영까지 거래가 멈췄어요</div>' : `<div class="acts"><button class="b" ${maxBuy < qty ? 'disabled' : ''}>${qty}주 사기${st.me.spent != null ? `<small>${st.me.loan ? '수수료 없음' : `수수료 ${fmt(Math.ceil(s.p * qty * 1.03) - Math.ceil(s.p * qty))}원`}</small>` : ''}</button><button class="s" ${mine < qty ? 'disabled' : ''}>${qty}주 팔기<small>수수료 ${fmt(feeOf(s.p * qty))}원</small></button></div>`}`;
+      ${s.sc ? '<div class="sc-lock">사이드카 발동 · 다음 시세 반영까지 거래가 멈췄어요</div>' : `<div class="acts"><button class="b" ${maxBuy < qty ? 'disabled' : ''}>${qty}주 사기${st.me.spent != null ? `<small>${st.me.loan_free ? '첫 구매 수수료 없음' : `수수료 ${fmt(Math.ceil(s.p * qty * 1.03) - Math.ceil(s.p * qty))}원`}</small>` : ''}</button><button class="s" ${mine < qty ? 'disabled' : ''}>${qty}주 팔기<small>수수료 ${fmt(feeOf(s.p * qty))}원</small></button></div>`}`;
   };
   const feeOf = amt => Math.floor(amt * (amt >= 200000 ? .06 : amt >= 100000 ? .07 : amt >= 50000 ? .08 : amt >= 10000 ? .09 : .1));   // 팔 때 수수료 (보여 주기용 · 실제 계산은 서버)
-  const buyRate = () => st.me && st.me.spent != null && !st.me.loan ? 1.03 : 1;
+  const buyRate = () => st.me && st.me.spent != null && !st.me.loan_free ? 1.03 : 1;
   const closeTrade = () => { openId = null; trb.classList.remove('on'); };
   const drawPick = async () => {
     let mine = [];
     try { mine = (await Store.myCharacters()).filter(c => c.published_at); } catch (e) {}
     sx.innerHTML = `<div class="pick gl"><span class="eb">Samsara Securities ✦ 三娑罗證券</span><h1>삼사라 증권</h1>
-      <p>투자할 내 캐릭터를 골라 주세요<br><small style="color:var(--sub)">이벤트 동안 바꿀 수 없어요 · ${board().real ? '<b>내 영전</b>으로 사고팔아요 · 파산하면 넣은 영전이 그대로 사라져요' : `이벤트 돈 ${fmt(board().start || 100000)}원으로 시작해요`} · ${board().real ? '끝나면 번 영전에 따라 캐릭터에게 재력 +1 ~ +5' : '끝나면 수익률 상위 10명 캐릭터에게 재력 +1'}</small></p>
+      <p>투자할 내 캐릭터를 골라 주세요<br><small style="color:var(--sub)">이벤트 동안 바꿀 수 없어요 · ${board().lev ? `가짜 돈 ${fmt(board().start || 100000)}으로 시작해요 · 진짜 영전은 안 빠져요 · 주식 · 레버리지 · 공매도 · 끝나면 순위 10위까지 상금을 진짜 영전으로 받아요` : board().real ? '<b>내 영전</b>으로 사고팔아요 · 파산하면 넣은 영전이 그대로 사라져요' : `이벤트 돈 ${fmt(board().start || 100000)}원으로 시작해요`} · ${board().real || board().fake ? '끝나면 번 돈에 따라 캐릭터에게 재력 +1 ~ +5' : '끝나면 수익률 상위 10명 캐릭터에게 재력 +1'}</small></p>
       ${board().real ? `<label style="display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0 14px;font-size:14px;color:var(--tx)">얼마 갖고 할래요?<input id="capv" type="number" min="1000" max="50000" step="1000" value="10000" inputmode="numeric" style="width:110px;padding:7px 10px;border-radius:10px;border:1px solid var(--ln);background:transparent;color:inherit;font:inherit;text-align:right">영전</label><p style="margin:-8px 0 12px"><small style="color:var(--sub)">1,000 ~ 50,000 · 이만큼만 증권에 넣을 수 있어요 · 한 번 정하면 이번 장 동안 못 바꿔요</small></p>` : ''}
       <ul>${mine.map(c => `<li><button data-join="${esc(c.id)}">${head(c.data.head || '')}${esc(c.data.name || '?')}</button></li>`).join('') || '<li class="fl">게시된 내 캐릭터가 있어야 참여할 수 있어요.</li>'}</ul></div>`;
   };
   const drawShut = b => {
+    if (b.lev && (b.rank || []).length) {
+      const pz = b.prize || [];
+      const li = (x, i) => `<li><em>${i + 1}</em>${head(x.h)}<b>${esc(x.n)}</b><span class="mono ${cls(x.r)}">${sign(x.r)}${pz[i] ? ` · <b style="color:var(--tx)">${fmt(pz[i])} 영전</b>` : ''}</span></li>`;
+      const my = st && st.me && st.me.won ? `<p style="margin-top:14px">상금 <b>${fmt(st.me.won)} 영전</b>이 내 영전에 들어왔어요</p>` : '';
+      sx.innerHTML = `<div class="shut gl"><span class="eb">Samsara Securities ✦ 三娑罗證券</span><h1>삼사라 증권</h1>
+        <p>장이 마감됐어요 · 10위까지 상금을 받았어요</p><ul class="fin">${b.rank.slice(0, 10).map(li).join('')}</ul>${my}</div>`;
+      return;
+    }
     const rk = (b.rank || []).slice(0, 5), ls = (b.loss || []).slice(0, 5);
     const li = (x, i, loss) => `<li><em>${i + 1}</em>${head(x.h)}<b>${esc(x.n)}</b><span class="mono ${cls(x.r)}">${x.w != null ? `${loss ? '' : x.w > 0 ? '+' : ''}${fmt(x.w)} · ` : ''}${sign(x.r)}</span></li>`;
     sx.innerHTML = `<div class="shut gl"><span class="eb">Samsara Securities ✦ 三娑罗證券</span><h1>삼사라 증권</h1>
@@ -536,6 +626,7 @@ App.ready.then(async user => {
     const j = e.target.closest('[data-join]');
     if (j) {
       let cap = null;
+      if (board().lev && !await askConfirm(`이 캐릭터로 시작할까요?\n가짜 돈 ${fmt(board().start || 100000)}으로 사고팔아요 · 진짜 영전은 안 빠져요\n이번 장 동안 캐릭터는 못 바꿔요`)) return;
       if ($('#capv')) {
         cap = Math.floor(+$('#capv').value || 0);
         if (cap < 1000 || cap > 50000) return toast('1,000 ~ 50,000 사이로 적어 주세요', 'err');
@@ -557,6 +648,22 @@ App.ready.then(async user => {
     if (e.target === trb) return closeTrade();
     const b = e.target.closest('button'); if (!b || busy) return;
     if (b.dataset.q) { qty += +b.dataset.q; drawTrade(); return; }
+    if (b.dataset.mode) { mode = b.dataset.mode; drawTrade(); return; }
+    if (b.dataset.lev) { lev = +b.dataset.lev; drawTrade(); return; }
+    if ('go' in b.dataset) {
+      const L = mode === 'L', n = qty, k = lev;
+      if (k === 3 && !await askConfirm(`${L ? '레버리지' : '공매도'} 3배로 걸까요?\n${L ? '33% 떨어지면' : '33% 오르면'} 넣은 돈을 다 잃어요`)) return;
+      busy = true; b.disabled = true;
+      try { const had = st.me && st.me.hold, hadPos = st.me && st.me.pos; st = await Store.stockPosOpen(openId, L ? 'L' : 'S', k, n); crashNote(had, hadPos); drawLive(); toast(`${L ? '▲ 레버리지' : '▼ 공매도'} ${k}배 ${n}주 걸었어요`); }
+      catch (ex) { toast(ex.message, 'err'); if (/마감/.test(ex.message)) { closeTrade(); load(); } else load(); }
+      busy = false; return;
+    }
+    if (b.dataset.close) {
+      const pid = +b.dataset.close; busy = true; b.disabled = true;
+      try { closed[pid] = 1; const had = st.me && st.me.hold, hadPos = st.me && st.me.pos, r = await Store.stockPosClose(pid); st = r.view; crashNote(had, hadPos); drawLive(); toast(`정리했어요 · ${r.g >= 0 ? '+' : ''}${fmt(r.g)} · 수수료 ${fmt(r.fee)}원`, r.g < 0 ? 'err' : undefined); }
+      catch (ex) { delete closed[pid]; toast(ex.message, 'err'); load(); }
+      busy = false; return;
+    }
     const q = b.classList.contains('b') ? qty : b.classList.contains('s') ? -qty : 0; if (!q) return;
     busy = true; b.disabled = true;
     try { const had = st.me && st.me.hold, fee = q < 0 ? feeOf((stockOf(openId) || {}).p * qty || 0) : 0; st = await Store.stockTrade(openId, q); crashNote(had); checkBig(); drawLive(); toast(q > 0 ? `${qty}주 샀어요` : `${qty}주 팔았어요 · 수수료 ${fmt(fee)}원`); }
