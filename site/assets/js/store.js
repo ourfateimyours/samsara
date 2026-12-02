@@ -312,7 +312,7 @@
       async adminLessonReset(id) { return ok(await sb.rpc('admin_lesson_reset', { p_id: id })); },
       // 빼빼로 증권: 규칙 · 가격은 서버 함수 · 전광판 한 줄만 실시간으로 받아요 (화면을 연 동안만 · 주기적 요청 없음)
       async stockView() { return ok(await sb.rpc('stock_view')); },
-      async stockJoin(me, charId) { return ok(await sb.rpc('stock_join', { p_char: charId })); },
+      async stockJoin(me, charId, cap) { return ok(await sb.rpc('stock_join', cap ? { p_char: charId, p_cap: cap } : { p_char: charId })); },
       async stockTrade(me, charId, qty) { return ok(await sb.rpc('stock_trade', { p_char: charId, p_qty: qty })); },
       async stockLoan(me) { return ok(await sb.rpc('stock_loan')); },
       stockSub(cb) {
@@ -680,7 +680,7 @@
     async adminLessonReset(id) { await this.requireAdmin(); dropBadges(); drop('lrank:kor', 'lrank:soc', 'lrank:mor', 'lrank:art', 'lrank:all'); return B.adminLessonReset(id); },
     // 빼빼로 증권
     async stockView() { const u = await this.user(); if (!u) throw new Error('로그인이 필요해요.'); return B.stockView(u.id); },
-    async stockJoin(charId) { const u = await this.user(); if (!u) throw new Error('로그인이 필요해요.'); return B.stockJoin(u.id, charId); },
+    async stockJoin(charId, cap) { const u = await this.user(); if (!u) throw new Error('로그인이 필요해요.'); return B.stockJoin(u.id, charId, cap); },
     async stockTrade(charId, qty) { const u = await this.user(); if (!u) throw new Error('로그인이 필요해요.'); return B.stockTrade(u.id, charId, qty); },
     async stockLoan() { const u = await this.user(); if (!u) throw new Error('로그인이 필요해요.'); dropBadges(); return B.stockLoan(u.id); },
     stockSub(cb) { return B.stockSub(cb); },
