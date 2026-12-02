@@ -310,6 +310,8 @@ html:has(body.stock-page) { background: #fbfdff; }
 .pos .up { color: var(--up); } .pos .dn { color: var(--dn); }
 .pos button { padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(150,175,195,.4); background: #fff; color: var(--tx); font: 700 12px var(--sans); cursor: pointer; }
 .pos button:disabled { opacity: .4; cursor: default; }
+.pos-list { padding: 8px 12px 10px; }
+.tr { max-height: 92vh; max-height: 92dvh; overflow-y: auto; }
 </style>
 </head>
 <body data-page="stock" class="stock-page" data-nofooter>
@@ -496,6 +498,7 @@ App.ready.then(async user => {
     $('#lst').innerHTML = [...L].sort((a, z) => (!!a.x - !!z.x) || z.p - a.p).map((s, i) => row(s, i)).join('');   // 상장폐지 종목은 맨 아래
     const offs = myAll().filter((h, i, a) => !L.some(s => s.id === h.id) && a.findIndex(x => x.id === h.id) === i);
     $('#mine').innerHTML = offs.length ? `<section class="brd gl"><div class="brd-hd"><b class="ttl">MY</b><span class="spk">✦</span><b>지난 시간 종목</b><small>${levOn() ? '내가 가진 것 · 팔기 · 정리만 돼요' : '내가 가진 주식 · 팔기만 돼요'}</small></div>${offs.map(h => row({ id: h.id, n: h.n, h: h.h, c: h.c, p: h.p }, 0, true)).join('')}</section>` : '';
+    if (levOn() && (st.me.pos || []).length) $('#mine').innerHTML = `<section class="brd gl"><div class="brd-hd"><b class="ttl">MY</b><span class="spk">✦</span><b>내 레버리지 · 공매도</b><small>정리를 누르면 지금 가격으로 끝나요</small></div><div class="pos-list">${st.me.pos.map(h => posRow(h, true)).join('')}</div></section>` + $('#mine').innerHTML;
     hits = {}; drawWallet(); drawTrade();
   };
   const drawWallet = () => {
@@ -514,6 +517,15 @@ App.ready.then(async user => {
     wal.innerHTML = `<div class="wal-in gl"><div class="me">${head(me.head)}</div><div><small>${real ? (me.cap ? `쓸 수 있는 영전 · 최대 ${fmt(me.cap_n || 50000)}` : '내 영전') : board().fake ? '가짜 돈' : '남은 돈'}</small><b>${fmt(me.cash)}</b>${loanBtn}</div><div><small>주식 평가</small><b>${fmt(ev)}</b></div><div class="sp"></div>
       <div style="text-align:right"><small>${esc(me.name)} 수익률</small><b class="${cls(r)}">${sign(r)}</b></div></div>`;
   };
+  const posRow = (h, nm) => { const v = posVal(h), g = v - h.m, gr = g / h.m * 100, sc = (live().find(x => x.id === h.id) || {}).sc;
+    return `<div class="pos"><span class="ptag ${h.side === 'L' ? 'up' : 'dn'}">${h.side === 'L' ? '▲ 레버' : '▼ 공매'}<br>${h.lev}배</span><div class="pi"><b>${nm ? esc(h.n) + ' · ' : ''}${h.q}주 · 넣은 돈 ${fmt(h.m)}</b><span>걸 때 ${fmt(h.e)} · 지금 ${fmt(priceOf(h.id))} · 강제 청산 ${fmt(liqOf(h))}</span></div>
+      <div class="pv"><b class="${cls(gr)}">${g >= 0 ? '+' : ''}${fmt(g)}</b><span class="${cls(gr)}">${sign(gr)}</span></div><button data-close="${h.pid}" ${sc ? 'disabled' : ''}>정리</button></div>`; };
+  const closePos = async (pid, b) => {
+    if (busy) return; busy = true; if (b) b.disabled = true;
+    try { closed[pid] = 1; const had = st.me && st.me.hold, hadPos = st.me && st.me.pos, r = await Store.stockPosClose(pid); st = r.view; crashNote(had, hadPos); drawLive(); toast(`정리했어요 · ${r.g >= 0 ? '+' : ''}${fmt(r.g)} · 수수료 ${fmt(r.fee)}원`, r.g < 0 ? 'err' : undefined); }
+    catch (ex) { delete closed[pid]; toast(ex.message, 'err'); load(); }
+    busy = false;
+  };
   const drawLev = () => {
     const s = stockOf(openId); if (!s) { closeTrade(); return; }
     const isLive = live().some(x => x.id === s.id), ch = pct(s.p, BASE), pts = series(s.hist), mine = (st.me.pos || []).filter(h => h.id === s.id);
@@ -526,9 +538,7 @@ App.ready.then(async user => {
     $('#tr').classList.toggle('x-bk', !!s.x && s.x !== '청산'); $('#tr').classList.toggle('x-lq', s.x === '청산');
     if (s.x) { const bk = s.x !== '청산';
       $('#tr').innerHTML = `<div class="tr-grab"></div><div class="tr-hd">${head(s.h)}<div><b>${esc(s.n)}</b><span>상장폐지</span></div></div><div class="tr-px"><b>0</b><span class="xb ${bk ? 'bk' : 'lq'}">${bk ? '파산' : '청산'}</span></div><div style="height:14px"></div>`; return; }
-    const pos = mine.map(h => { const v = posVal(h), g = v - h.m, gr = g / h.m * 100;
-      return `<div class="pos"><span class="ptag ${h.side === 'L' ? 'up' : 'dn'}">${h.side === 'L' ? '▲ 레버' : '▼ 공매'}<br>${h.lev}배</span><div class="pi"><b>${h.q}주 · 넣은 돈 ${fmt(h.m)}</b><span>걸 때 ${fmt(h.e)} · 강제 청산 ${fmt(liqOf(h))}</span></div>
-        <div class="pv"><b class="${cls(gr)}">${g >= 0 ? '+' : ''}${fmt(g)}</b><span class="${cls(gr)}">${sign(gr)}</span></div><button data-close="${h.pid}" ${s.sc ? 'disabled' : ''}>정리</button></div>`; }).join('');
+    const pos = mine.map(h => posRow(h)).join('');
     const posBox = mine.length ? `<div class="pos-hd">이 종목에 건 레버리지 · 공매도 · 정리할 때 받는 돈에 수수료가 붙어요</div>${pos}` : '';
     const tabs = isLive ? `<div class="lv-row lv3 tabs"><button data-mode="B" class="${mode === 'B' ? 'on ac' : ''}">주식</button><button data-mode="L" class="${mode === 'L' ? 'on up' : ''}">▲ 레버리지</button><button data-mode="S" class="${mode === 'S' ? 'on dn' : ''}">▼ 공매도</button></div>` : '';
     const qrow = s.sc ? '' : `<div class="qty"><button data-q="-1" aria-label="하나 빼기">−</button><div class="n">${qty}</div><button data-q="1" aria-label="하나 더">+</button><button class="q" data-q="10">+10</button></div>`;
@@ -634,6 +644,7 @@ App.ready.then(async user => {
       }
       j.disabled = true; try { st = await Store.stockJoin(j.dataset.join, cap); draw(); } catch (ex) { toast(ex.message, 'err'); j.disabled = false; } return;
     }
+    const cb = e.target.closest('[data-close]'); if (cb) { await closePos(+cb.dataset.close, cb); return; }
     const r = e.target.closest('.row'); if (!r || !st.me) return;
     openId = r.dataset.id; qty = 1; drawTrade(); trb.classList.add('on');
   });
@@ -658,12 +669,7 @@ App.ready.then(async user => {
       catch (ex) { toast(ex.message, 'err'); if (/마감/.test(ex.message)) { closeTrade(); load(); } else load(); }
       busy = false; return;
     }
-    if (b.dataset.close) {
-      const pid = +b.dataset.close; busy = true; b.disabled = true;
-      try { closed[pid] = 1; const had = st.me && st.me.hold, hadPos = st.me && st.me.pos, r = await Store.stockPosClose(pid); st = r.view; crashNote(had, hadPos); drawLive(); toast(`정리했어요 · ${r.g >= 0 ? '+' : ''}${fmt(r.g)} · 수수료 ${fmt(r.fee)}원`, r.g < 0 ? 'err' : undefined); }
-      catch (ex) { delete closed[pid]; toast(ex.message, 'err'); load(); }
-      busy = false; return;
-    }
+    if (b.dataset.close) { busy = false; await closePos(+b.dataset.close, b); return; }
     const q = b.classList.contains('b') ? qty : b.classList.contains('s') ? -qty : 0; if (!q) return;
     busy = true; b.disabled = true;
     try { const had = st.me && st.me.hold, fee = q < 0 ? feeOf((stockOf(openId) || {}).p * qty || 0) : 0; st = await Store.stockTrade(openId, q); crashNote(had); checkBig(); drawLive(); toast(q > 0 ? `${qty}주 샀어요` : `${qty}주 팔았어요 · 수수료 ${fmt(fee)}원`); }
