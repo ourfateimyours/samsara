@@ -497,10 +497,10 @@ App.ready.then(async user => {
       ${isLive ? big(s.hist, ch >= 0) : '<div style="height:12px"></div>'}
       <div class="tr-info">${isLive ? `<div>최고<b class="up">${fmt(Math.max(...pts))}</b></div><div>최저<b class="dn">${fmt(Math.min(...pts))}</b></div>` : ''}<div>내 주식<b>${mine}주</b></div><div>살 수 있음<b>${maxBuy}주</b></div></div>
       ${s.sc ? '' : `<div class="qty"><button data-q="-1" aria-label="하나 빼기">−</button><div class="n">${qty}</div><button data-q="1" aria-label="하나 더">+</button><button class="q" data-q="10">+10</button></div>`}
-      ${s.sc ? '<div class="sc-lock">사이드카 발동 · 다음 시세 반영까지 거래가 멈췄어요</div>' : `<div class="acts"><button class="b" ${maxBuy < qty ? 'disabled' : ''}>${qty}주 사기${st.me.spent != null ? `<small>수수료 ${fmt(Math.ceil(s.p * qty * 1.03) - Math.ceil(s.p * qty))}원</small>` : ''}</button><button class="s" ${mine < qty ? 'disabled' : ''}>${qty}주 팔기<small>수수료 ${fmt(feeOf(s.p * qty))}원</small></button></div>`}`;
+      ${s.sc ? '<div class="sc-lock">사이드카 발동 · 다음 시세 반영까지 거래가 멈췄어요</div>' : `<div class="acts"><button class="b" ${maxBuy < qty ? 'disabled' : ''}>${qty}주 사기${st.me.spent != null ? `<small>${st.me.loan ? '수수료 없음' : `수수료 ${fmt(Math.ceil(s.p * qty * 1.03) - Math.ceil(s.p * qty))}원`}</small>` : ''}</button><button class="s" ${mine < qty ? 'disabled' : ''}>${qty}주 팔기<small>수수료 ${fmt(feeOf(s.p * qty))}원</small></button></div>`}`;
   };
   const feeOf = amt => Math.floor(amt * (amt >= 200000 ? .06 : amt >= 100000 ? .07 : amt >= 50000 ? .08 : amt >= 10000 ? .09 : .1));   // 팔 때 수수료 (보여 주기용 · 실제 계산은 서버)
-  const buyRate = () => st.me && st.me.spent != null ? 1.03 : 1;
+  const buyRate = () => st.me && st.me.spent != null && !st.me.loan ? 1.03 : 1;
   const closeTrade = () => { openId = null; trb.classList.remove('on'); };
   const drawPick = async () => {
     let mine = [];
