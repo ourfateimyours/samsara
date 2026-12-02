@@ -301,7 +301,7 @@ html:has(body.stock-page) { background: #fbfdff; }
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/config.js"></script>
-<script src="assets/js/store.js"></script>
+<script src="assets/js/store.js?v=1202"></script>
 <script src="assets/js/common.js"></script>
 <script>
 App.ready.then(async user => {
@@ -468,16 +468,19 @@ App.ready.then(async user => {
     hits = {}; drawWallet(); drawTrade();
   };
   const drawWallet = () => {
-    const me = st.me, ev = (me.hold || []).reduce((a, h) => a + h.q * priceOf(h.id), 0), r = pct(me.cash + ev, board().start || 100000);
+    // 진짜 영전: 수익률 = (판 돈 + 지금 주식 값 − 산 돈) ÷ 산 돈 (예전 이벤트 돈 방식이면 처음 돈 대비)
+    const me = st.me, ev = (me.hold || []).reduce((a, h) => a + h.q * priceOf(h.id), 0), real = me.spent != null;
+    const r = real ? (me.spent > 0 ? Math.round((me.got + ev - me.spent) / me.spent * 1000) / 10 : 0) : pct(me.cash + ev, board().start || 100000);
     wal.hidden = false;
-    wal.innerHTML = `<div class="wal-in gl"><div class="me">${head(me.head)}</div><div><small>남은 돈</small><b>${fmt(me.cash)}</b></div><div><small>주식 평가</small><b>${fmt(ev)}</b></div><div class="sp"></div>
+    const loanBtn = me.can_loan ? `<button class="loan" data-loan style="margin-left:8px;padding:5px 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font-size:12px;cursor:pointer">1000 영전 빌리기</button>` : me.loan ? `<small style="display:block;margin-top:2px;opacity:.75">대여 ${fmt(me.loan)} · 끝나면 남은 돈이 원래 영전에 더해져요 · 번 돈의 35%는 이자</small>` : '';
+    wal.innerHTML = `<div class="wal-in gl"><div class="me">${head(me.head)}</div><div><small>${real ? (me.cap ? '쓸 수 있는 영전 · 최대 50,000' : '내 영전') : '남은 돈'}</small><b>${fmt(me.cash)}</b>${loanBtn}</div><div><small>주식 평가</small><b>${fmt(ev)}</b></div><div class="sp"></div>
       <div style="text-align:right"><small>${esc(me.name)} 수익률</small><b class="${cls(r)}">${sign(r)}</b></div></div>`;
   };
   const drawTrade = () => {
     if (!openId || !st.me) return;
     const s = stockOf(openId); if (!s) { closeTrade(); return; }
     const isLive = live().some(x => x.id === s.id), ch = pct(s.p, BASE), mine = ((st.me.hold || []).find(h => h.id === s.id) || {}).q || 0;
-    const maxBuy = isLive && s.p > 0 ? Math.min(50, Math.floor(st.me.cash / s.p)) : 0, pts = series(s.hist);
+    const maxBuy = isLive && s.p > 0 ? Math.min(50, Math.floor(st.me.cash / (s.p * buyRate()))) : 0, pts = series(s.hist);
     const nw = news().find(n => n.id === s.id);
     qty = Math.max(1, Math.min(qty, 50));
     $('#tr').classList.toggle('x-bk', !!s.x && s.x !== '청산'); $('#tr').classList.toggle('x-lq', s.x === '청산');
@@ -494,21 +497,24 @@ App.ready.then(async user => {
       ${isLive ? big(s.hist, ch >= 0) : '<div style="height:12px"></div>'}
       <div class="tr-info">${isLive ? `<div>최고<b class="up">${fmt(Math.max(...pts))}</b></div><div>최저<b class="dn">${fmt(Math.min(...pts))}</b></div>` : ''}<div>내 주식<b>${mine}주</b></div><div>살 수 있음<b>${maxBuy}주</b></div></div>
       ${s.sc ? '' : `<div class="qty"><button data-q="-1" aria-label="하나 빼기">−</button><div class="n">${qty}</div><button data-q="1" aria-label="하나 더">+</button><button class="q" data-q="10">+10</button></div>`}
-      ${s.sc ? '<div class="sc-lock">사이드카 발동 · 다음 시세 반영까지 거래가 멈췄어요</div>' : `<div class="acts"><button class="b" ${maxBuy < qty ? 'disabled' : ''}>${qty}주 사기</button><button class="s" ${mine < qty ? 'disabled' : ''}>${qty}주 팔기<small>수수료 ${fmt(feeOf(s.p * qty))}원</small></button></div>`}`;
+      ${s.sc ? '<div class="sc-lock">사이드카 발동 · 다음 시세 반영까지 거래가 멈췄어요</div>' : `<div class="acts"><button class="b" ${maxBuy < qty ? 'disabled' : ''}>${qty}주 사기${st.me.spent != null ? `<small>수수료 ${fmt(Math.ceil(s.p * qty * 1.03) - Math.ceil(s.p * qty))}원</small>` : ''}</button><button class="s" ${mine < qty ? 'disabled' : ''}>${qty}주 팔기<small>수수료 ${fmt(feeOf(s.p * qty))}원</small></button></div>`}`;
   };
-  const feeOf = amt => Math.floor(amt * (amt >= 200000 ? .03 : amt >= 100000 ? .035 : amt >= 50000 ? .04 : amt >= 10000 ? .045 : .05));   // 팔 때 수수료 (보여 주기용 · 실제 계산은 서버)
+  const feeOf = amt => Math.floor(amt * (amt >= 200000 ? .06 : amt >= 100000 ? .07 : amt >= 50000 ? .08 : amt >= 10000 ? .09 : .1));   // 팔 때 수수료 (보여 주기용 · 실제 계산은 서버)
+  const buyRate = () => st.me && st.me.spent != null ? 1.03 : 1;
   const closeTrade = () => { openId = null; trb.classList.remove('on'); };
   const drawPick = async () => {
     let mine = [];
     try { mine = (await Store.myCharacters()).filter(c => c.published_at); } catch (e) {}
     sx.innerHTML = `<div class="pick gl"><span class="eb">Samsara Securities ✦ 三娑罗證券</span><h1>삼사라 증권</h1>
-      <p>투자할 내 캐릭터를 골라 주세요<br><small style="color:var(--sub)">이벤트 동안 바꿀 수 없어요 · 이벤트 돈 ${fmt(board().start || 100000)}원으로 시작해요 · 끝나면 수익률 상위 10명 캐릭터에게 재력 +1</small></p>
+      <p>투자할 내 캐릭터를 골라 주세요<br><small style="color:var(--sub)">이벤트 동안 바꿀 수 없어요 · ${board().real ? '<b>내 영전</b>으로 사고팔아요 · 파산하면 넣은 영전이 그대로 사라져요' : `이벤트 돈 ${fmt(board().start || 100000)}원으로 시작해요`} · ${board().real ? '끝나면 번 영전에 따라 캐릭터에게 재력 +1 ~ +5' : '끝나면 수익률 상위 10명 캐릭터에게 재력 +1'}</small></p>
       <ul>${mine.map(c => `<li><button data-join="${esc(c.id)}">${head(c.data.head || '')}${esc(c.data.name || '?')}</button></li>`).join('') || '<li class="fl">게시된 내 캐릭터가 있어야 참여할 수 있어요.</li>'}</ul></div>`;
   };
   const drawShut = b => {
-    const rk = b.rank || [];
+    const rk = (b.rank || []).slice(0, 5), ls = (b.loss || []).slice(0, 5);
+    const li = (x, i, loss) => `<li><em>${i + 1}</em>${head(x.h)}<b>${esc(x.n)}</b><span class="mono ${cls(x.r)}">${x.w != null ? `${loss ? '' : x.w > 0 ? '+' : ''}${fmt(x.w)} · ` : ''}${sign(x.r)}</span></li>`;
     sx.innerHTML = `<div class="shut gl"><span class="eb">Samsara Securities ✦ 三娑罗證券</span><h1>삼사라 증권</h1>
-      ${rk.length ? `<p>장이 마감됐어요 · 최종 수익률 순위</p><ul class="fin">${rk.map((x, i) => `<li><em>${i + 1}</em>${head(x.h)}<b>${esc(x.n)}</b><span class="mono ${cls(x.r)}">${sign(x.r)}</span></li>`).join('')}</ul>` : '<p>지금은 장이 닫혀 있어요.</p>'}</div>`;
+      ${rk.length ? `<p>장이 마감됐어요 · 수익률 순위 5위까지</p><ul class="fin">${rk.map((x, i) => li(x, i)).join('')}</ul>
+        ${ls.length ? `<p style="margin-top:18px">많이 잃은 순위 5위까지</p><ul class="fin">${ls.map((x, i) => li(x, i, true)).join('')}</ul>` : ''}` : '<p>지금은 장이 닫혀 있어요.</p>'}</div>`;
   };
 
   // 소식 · 종목 교체 · 마감 시각: 사람마다 1 ~ 15초 흩어서 기다렸다가 아직 아무도 안 바꿨으면 그때 한 번만 받아요
@@ -530,6 +536,13 @@ App.ready.then(async user => {
     if (j) { j.disabled = true; try { st = await Store.stockJoin(j.dataset.join); draw(); } catch (ex) { toast(ex.message, 'err'); j.disabled = false; } return; }
     const r = e.target.closest('.row'); if (!r || !st.me) return;
     openId = r.dataset.id; qty = 1; drawTrade(); trb.classList.add('on');
+  });
+  /* 영전이 0 이하면: 1000 영전 대여 (빚은 0 으로 정리 · 끝날 때 번 영전의 35% 를 가져가요) */
+  wal.addEventListener('click', async e => {
+    const b = e.target.closest('[data-loan]'); if (!b) return;
+    if (!await askConfirm('1000 영전을 대여하시겠습니까?\n대신 이자가 있습니다 · 장이 끝날 때 번 영전의 35%를 가져가요\n증권 안에서만 0원으로 치고 1000 영전으로 시작해요\n장이 끝나면 남은 돈이 원래 영전(빚)에 더해져요')) return;
+    b.disabled = true;
+    try { st = await Store.stockLoan(); draw(); toast('1000 영전을 빌렸어요'); } catch (ex) { toast(ex.message, 'err'); b.disabled = false; }
   });
   let busy = false;
   trb.addEventListener('click', async e => {
