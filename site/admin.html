@@ -38,7 +38,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/config.js"></script>
-<script src="assets/js/store.js?v=1127c"></script>
+<script src="assets/js/store.js?membership=1&v=1127c"></script>
 <script src="assets/js/common.js"></script>
 <script src="assets/js/keyring.js"></script>
 <script src="assets/js/char-editor.js"></script>
@@ -223,8 +223,8 @@ App.ready.then(async user => {
               <label class="field"><span>비밀번호 변경 <small>6자 이상</small></span><input type="password" data-f="pw" autocomplete="new-password"></label>
               <div class="field"><button class="btn ghost" data-act="pw">비밀번호 바꾸기</button></div>
             </div>
-            <div class="danger-zone"><div><b>탈퇴 처리</b><p>이 회원과 회원이 낸 캐릭터·쪽지·텔레파시가 모두 지워져요. 되돌릴 수 없어요.</p></div>
-              <button class="btn danger" data-act="del" ${m.id === user.id ? 'disabled title="자기 자신은 탈퇴 처리할 수 없어요"' : ''}>탈퇴시키기</button></div>${ADMIN ? '' : '-->'}
+            <div class="danger-zone"><div><b>탈퇴 처리</b><p>회원 자격을 종료해요. 캐릭터와 대화 기록은 보존해요.</p></div>
+              <button class="btn danger" data-act="del" ${m.id === user.id ? 'disabled title="자기 자신은 탈퇴 처리할 수 없어요"' : ''}>회원 이용 종료</button></div>${ADMIN ? '' : '-->'}
           </div></details>`;
       }).join('') || '<div class="empty">회원이 없어요.</div>';
     };
@@ -252,9 +252,9 @@ App.ready.then(async user => {
           await Store.setPassword(id, f('pw').value); f('pw').value = ''; toast(`${m.nickname} 님의 비밀번호를 바꿨어요`);
         }
         if (act.dataset.act === 'del') {
-          const typed = await askPrompt(`정말 탈퇴시키려면 닉네임 "${m.nickname}" 을(를) 입력하세요.`);
+          const typed = await askPrompt(`회원 이용을 종료하려면 닉네임 "${m.nickname}" 을(를) 입력하세요.`);
           if (typed !== m.nickname) return typed != null && toast('닉네임이 달라서 취소했어요.');
-          await Store.deleteUser(id); toast('탈퇴 처리했어요'); membersTab();
+          await Store.endMembership(id); toast('회원 자격을 종료했어요'); membersTab();
         }
       } catch (ex) { toast(ex.message, 'err'); }
     };
@@ -440,7 +440,7 @@ App.ready.then(async user => {
   async function join() {
     const pane = curPane;
     const all = await Store.allProfiles();
-    const pending = all.filter(p => p.approval === 'pending'), rejected = all.filter(p => p.approval === 'rejected');
+    const pending = all.filter(p => p.approval === 'pending'), rejected = all.filter(p => p.approval === 'rejected' && !p.membership_ended_at);
     const row = (p, rej) => `<li data-id="${esc(p.id)}"><b>${esc(p.nickname)}</b><span>@${esc(p.username || '—')}</span><span>${esc(p.email || '이메일 없음')}</span><span>${when(p.created_at)} 신청</span>
       ${rej ? '<button class="icon-btn" data-j="approve">다시 승인</button><button class="icon-btn danger" data-j="delete">완전히 지우기</button>'
             : '<button class="btn sm" data-j="approve">승인</button><button class="icon-btn danger" data-j="reject">거절</button>'}</li>`;
