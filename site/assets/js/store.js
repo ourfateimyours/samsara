@@ -190,6 +190,7 @@
       async setGrade(id, grade) { ok(await sb.from('profiles').update({ grade }).eq('id', id)); },
       async staffReview(id, action, note) { return ok(await sb.rpc('staff_review', { p_id: id, p_action: action, p_note: note || '' })); },
       async setPassword(id, pw) { return adminFn({ action: 'set_password', user_id: id, password: pw }); },
+      async endMembership(id) { ok(await sb.rpc('end_membership', { target_id: id })); },
       async deleteUser(id) { return adminFn({ action: 'delete_user', user_id: id }); },
       async teles() { return ok(await sb.from('tele_box').select('*').order('created_at', { ascending: true })); },
       // 안 읽은 맥박 수만 (내용은 받지 않아요)
@@ -570,6 +571,7 @@
       if (String(pw).length < 6) throw new Error('비밀번호는 6자 이상이어야 해요.');
       return B.setPassword(id, pw);
     },
+    async endMembership(id) { await this.requireAdmin(); await B.endMembership(id); drop('profiles'); },
     async deleteUser(id) { await this.requireAdmin(); return B.deleteUser(id); },
 
     /* 텔레파시 */
