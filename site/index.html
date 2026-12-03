@@ -183,7 +183,7 @@
   <nav class="lb-side" aria-label="바로가기">
     <a class="rb" href="attendance.html" id="sb-att"><span class="ci" data-emb="attend"></span><b>출석</b></a>
     <button type="button" class="rb" data-music><span class="ci" data-emb="music"></span><b>음악</b></button>
-    <a class="rb" href="sms.html" id="sb-sms" aria-label="비밀 문자함 열기" hidden><span class="ci" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><em id="sms-count" hidden></em></span><b>문자</b></a>
+    <a class="rb" href="sms.html" id="sb-sms" aria-label="비밀 문자함 열기" hidden><span class="ci" data-emb="sms" aria-hidden="true"><em id="sms-count" hidden></em></span><b>문자</b></a>
     <a class="rb" href="theater.html" id="sb-theater" hidden><span class="ci" data-emb="theater"></span><b>상영관</b></a>
     <a class="rb" href="stock.html" id="sb-stock" hidden><span class="ci" data-emb="stock"></span><b>주식</b></a>
     <a class="rb" href="mal.html" id="sb-mal" hidden><span class="ci" data-emb="story"></span><b>말장난</b></a>
@@ -259,17 +259,44 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/store.js?v=1127c"></script>
-<script defer src="assets/js/sms-notify.js?v=60-top-2"></script>
+<script defer src="assets/js/sms-notify.js?v=60-emb-3"></script>
 <script src="assets/js/common.js"></script>
 <script src="assets/js/char-editor.js"></script>
 <script src="assets/js/jackpot.js"></script>
-<script src="assets/js/emblems.js?v=1114"></script><script src="assets/js/holocard.js"></script><script>
+<script src="assets/js/emblems.js?v=sms-original-1"></script><script src="assets/js/holocard.js"></script><script>
 /* 버튼 아이콘 (assets/js/emblems.js) · 뒤의 팔괘 · 반짝이 */
 $$('[data-emb]').forEach(el => {
-  if (window.EMBLEM) el.insertAdjacentHTML('beforeend', EMBLEM[el.dataset.emb] || '');
+  const art = window.EMBLEM && EMBLEM[el.dataset.emb];
+  if (art) {
+    el.insertAdjacentHTML('beforeend', art);
+  }
   // 아이콘 뒤 효과: 은은한 빛무리 · 바닥 반사 · 마우스를 올리면 튀어나오는 반짝이 4개
   el.insertAdjacentHTML('afterbegin', '<i class="fx-glow" aria-hidden="true"></i><i class="fx-floor" aria-hidden="true"></i>');
   el.insertAdjacentHTML('beforeend', '<i class="fx-sp" aria-hidden="true"><b></b><b></b><b></b><b></b></i>');
+});
+/* 문자 페이지의 기존 투명 창 모드 */
+document.getElementById('sb-sms').addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !window.HTMLDialogElement) return;
+  event.preventDefault();
+  const panel = document.createElement('dialog');
+  panel.style.cssText = 'position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent';
+  const frame = document.createElement('iframe');
+  frame.title = '비밀 문자함';
+  frame.src = 'sms.html?embed=1';
+  frame.style.cssText = 'display:block;width:100%;height:100%;border:0;background:transparent';
+  panel.append(frame);
+  document.body.append(panel);
+  function closeMessage(e) {
+    if (e.origin === location.origin && e.source === frame.contentWindow && e.data === 'sms-close') panel.close();
+  }
+  window.addEventListener('message', closeMessage);
+  panel.addEventListener('close', () => {
+    window.removeEventListener('message', closeMessage);
+    panel.remove();
+    document.getElementById('sb-sms').focus();
+  }, {once:true});
+  panel.showModal();
+  frame.focus();
 });
 /* 휴대폰: 왼쪽 버튼(출석 · 음악 · 관리)도 아래 메뉴 한 줄에 같이 놓아요 */
 (function oneRow() {
