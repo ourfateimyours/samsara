@@ -690,3 +690,11 @@ window.playClosed = (el, what) => {
     document.body.appendChild(b);
   });
 })();
+
+;(() => {
+  const source = document.currentScript;
+  if (!source || !source.src || document.querySelector('script[src*="sms-notify.js"]')) return;
+  const script = document.createElement('script');
+  script.src = new URL('sms-notify.js', source.src).href;
+  document.head.append(script);
+})();
