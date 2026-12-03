@@ -431,7 +431,7 @@ App.ready.then(async user => {
   const cname = (myChar && normChar(myChar.data || myChar.draft).name) || user.nickname;
   const yeo = n => { const c = String(n).charCodeAt(String(n).length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 ? '이여' : '여'; };   // 받침 있으면 '이여'
   const CAT_LINES = [
-    '그간 감사했습니다 /ᐠ . ̫ .マ', `${cname}${yeo(cname)} 잘 지내시길 바랄게요`, '모두들 안녕히 가세요'
+    '그간 사리랑 놀아 줘서 고마웠다냥 /ᐠ . ̫ .マ', `${cname}${yeo(cname)} 잘 지내시길 바란다냥`, '모두들 안녕히 가세요!'
   ];
   if (!checked) CAT_LINES.push('오늘 출석 도장은 찍었느냐 냐앙', '출석하면 영전을 준다냐앙 어서 가라냥');
   if (ttl) { const tt = Store.titleText(ttl, wal.equip); CAT_LINES.push(`오, ${tt} 납셨다냐앙`, `세상에, 세상에! ${tt}냐앙`); }
