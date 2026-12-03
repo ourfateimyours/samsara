@@ -24,10 +24,20 @@
         try {
           let count;
           if (typeof Store.smsPeek === 'function') {
-            count = (await Store.smsPeek()).n;
-          } else {
+            try {
+              const peek = await Store.smsPeek();
+              if (Number.isInteger(peek?.n) && peek.n >= 0) count = peek.n;
+            } catch (error) { console.warn('문자 목록에서 다시 확인합니다.', error); }
+          }
+          if (count === undefined) {
             const { threads } = await Store.smsList();
             count = threads.reduce((sum, thread) => sum + thread.msgs.filter(m => !m.mine && !m.read).length, 0);
+          }
+          const badge = document.getElementById('sms-count');
+          if (badge) {
+            badge.hidden = count === 0;
+            badge.textContent = String(count);
+            badge.closest('a').setAttribute('aria-label', count ? '문자함 · 안 읽은 문자 ' + count + '통' : '문자함 열기');
           }
           const label = '안 읽은 문자 ' + count + '통 · 문자함 열기';
           if (count > 0 && link.textContent !== label) link.textContent = label;
@@ -40,7 +50,8 @@
         }
       }
       refresh();
-      setInterval(refresh, 30000);
+      setInterval(refresh, 10000);
+      window.addEventListener('focus', refresh);
       document.addEventListener('visibilitychange', refresh);
       window.addEventListener('pageshow', refresh);
     }).catch(error => console.warn('문자 알림 초기화 실패', error));
