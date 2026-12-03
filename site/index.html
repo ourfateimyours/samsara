@@ -15,6 +15,9 @@
 <link rel="stylesheet" href="assets/css/lobby.css?v=1114">
 <link rel="stylesheet" href="assets/css/banner.css">
 <style id="gx-style">
+#sb-sms .ci { position: relative; }
+#sms-count { position:absolute; top:-3px; right:-5px; min-width:17px; padding:2px 4px; border-radius:20px; background:#ba304c; color:white; text-align:center; font:700 11px/14px sans-serif; }
+#sms-count[hidden], #sb-sms[hidden] { display: none !important; }
 /* 메인 옆 버튼: hidden 이면 진짜로 숨겨요 (버튼 모양 display:flex 가 hidden 을 덮어써서 꺼도 보였어요) */
 .rb[hidden] { display: none !important; }
 /* ═══ 2기 홈 시안 · 레퍼런스 구성 (왼쪽 위 이름 + 아이콘 · 카운트다운 티켓 · 오른쪽 큰 화면 + 챕터 카드) ═══ */
@@ -180,6 +183,7 @@
   <nav class="lb-side" aria-label="바로가기">
     <a class="rb" href="attendance.html" id="sb-att"><span class="ci" data-emb="attend"></span><b>출석</b></a>
     <button type="button" class="rb" data-music><span class="ci" data-emb="music"></span><b>음악</b></button>
+    <a class="rb" href="sms.html" id="sb-sms" aria-label="비밀 문자함 열기" hidden><span class="ci" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><em id="sms-count" hidden></em></span><b>문자</b></a>
     <a class="rb" href="theater.html" id="sb-theater" hidden><span class="ci" data-emb="theater"></span><b>상영관</b></a>
     <a class="rb" href="stock.html" id="sb-stock" hidden><span class="ci" data-emb="stock"></span><b>주식</b></a>
     <a class="rb" href="mal.html" id="sb-mal" hidden><span class="ci" data-emb="story"></span><b>말장난</b></a>
@@ -255,6 +259,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/store.js?v=1127c"></script>
+<script defer src="assets/js/sms-notify.js?v=60b"></script>
 <script src="assets/js/common.js"></script>
 <script src="assets/js/char-editor.js"></script>
 <script src="assets/js/jackpot.js"></script>
@@ -375,6 +380,7 @@ App.ready.then(async user => {
   try { [all, teles, s, wal, att, shop] = await Promise.all([Store.charCards(), Store.teles(), Store.settings(), Store.wallet(), Store.attendance(today), Store.shopItems()]); } catch (e) { console.error(e); }
   if (window.jackpotPopup) jackpotPopup(s);   // 복주머니 ×50 당첨 · 폭망 (1시간)
   if (window.wishPops) wishPops(s);   // 사리의 소원 · 24시간 팝업
+  $('#sb-sms').hidden = !s?.sms_on;
   if (s && s.stock_on) $('#sb-stock').hidden = false;
       if (s && s.mj_on) $('#sb-mal').hidden = false;   // 말장난 테스트 (SQL 로 켜고 꺼요)
   if ((s && s.story_on) || (user && user.grade === 'admin')) $('#sb-story').hidden = false;   // 스토리가 열려 있을 때만 (관리 화면에서 켜고 꺼요) · 메인 관리자는 늘 보여요
