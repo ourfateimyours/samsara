@@ -190,7 +190,6 @@
       async setGrade(id, grade) { ok(await sb.from('profiles').update({ grade }).eq('id', id)); },
       async staffReview(id, action, note) { return ok(await sb.rpc('staff_review', { p_id: id, p_action: action, p_note: note || '' })); },
       async setPassword(id, pw) { return adminFn({ action: 'set_password', user_id: id, password: pw }); },
-      async endMembership(id) { ok(await sb.rpc('end_membership', { target_id: id })); },
       async deleteUser(id) { return adminFn({ action: 'delete_user', user_id: id }); },
       async teles() { return ok(await sb.from('tele_box').select('*').order('created_at', { ascending: true })); },
       // 안 읽은 맥박 수만 (내용은 받지 않아요)
@@ -297,7 +296,7 @@
       async catWish(me, kind, to, msg) { const r = ok(await sb.rpc('cat_wish', { p_kind: kind, p_to: to || null, p_msg: String(msg || '').slice(0, 120) })); return Object.assign({}, r, { wallet: Object.assign(emptyWallet(), r.wallet || {}) }); },
       async catPet(me, up) { const r = ok(await sb.rpc('cat_pet_x', { p_up: !!up })); return Object.assign({}, r, { wallet: Object.assign(emptyWallet(), r.wallet || {}), rewards: r.rewards || [] }); },      // 미니 게임: 배수 뽑기 · 정산 · 하루 한 판은 전부 서버에서
       async pangStatus() { return ok(await sb.rpc('pang_status')); },
-      async pangStart(me, bet, level) { return ok(await sb.rpc('pang_start', { p_bet: parseInt(bet, 10) || 0, p_level: level })); },
+      async pangStart(me, bet, level) { await sb.rpc('pang_reset'); return ok(await sb.rpc('pang_start', { p_bet: parseInt(bet, 10) || 0, p_level: level })); },   // pang_reset: 이전 판 정리 (횟수 제한 없음)
       async pangFinish(me, moves) { const { data, error } = await sb.functions.invoke('pang-finish', { body: { moves } }); if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch (e) {} throw new Error(koError(m)); } if (data && data.error) throw new Error(data.error); return data; },
       async lessonStatus() { return ok(await sb.rpc('lesson_status')); },
       async lessonItems(subj) { return ok(await sb.rpc('lesson_items', { p_subj: subj })) || []; },
@@ -571,7 +570,6 @@
       if (String(pw).length < 6) throw new Error('비밀번호는 6자 이상이어야 해요.');
       return B.setPassword(id, pw);
     },
-    async endMembership(id) { await this.requireAdmin(); await B.endMembership(id); drop('profiles'); },
     async deleteUser(id) { await this.requireAdmin(); return B.deleteUser(id); },
 
     /* 텔레파시 */
