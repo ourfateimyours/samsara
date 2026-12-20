@@ -66,7 +66,7 @@
   };
   const GRADES = ['甲', '乙', '丙', '丁'];
   const POUCH_DAY = 3;
-  const MATCH = { cool: 48, wait: 30, coin: [1000, 5000], stat: [1, 5], turn: 600 };   // 대국: 이틀(48시간)에 1판 · 방 30분 · 영전 1,000~5,000 · 술력 1~5 · 한 수 10분
+  const MATCH = { cool: 24, wait: 30, coin: [1000, 5000], stat: [1, 5], turn: 600 };   // 대국: 하루에 1판 (한국 시간 자정에 다시 열려요) · 방 30분 · 영전 1,000~5,000 · 술력 1~5 · 한 수 10분
   const soldOut = it => !!(it && it.stock && (it.sold || 0) >= it.stock);
   const LOG_DAYS = 3; // 상점 기록은 3일 지나면 지워져요
   const streakOf = (days, today = kstDay()) => { // 오늘(또는 어제)까지 이어진 연속 출석 일수
@@ -212,7 +212,15 @@
         if (uid) q = q.eq('user_id', uid);
         return ok(await q);
       },
-      async checkIn(me, nick, comment) { return ok(await sb.rpc('check_in_x', { p_comment: String(comment || '').slice(0, 60) })); },   // check_in + 재력 특전
+      async checkIn(me, nick, comment) { return ok(await sb.rpc('check_in_x', { p_comment: String(comment || '').slice(0, 200) })); },   // check_in + 재력 특전
+      async attendEdit(me, comment) { return ok(await sb.rpc('attend_edit', { p_comment: String(comment || '').slice(0, 200) })); },   // 오늘 내 방명록 글 고치기
+      async attendClear(me, id) { ok(await sb.rpc('attend_clear', { p_id: id })); },   // 관리자: 방명록 글 지우기
+      async guestbook(before, n, since) {   // 방명록: 글이 있는 출석만 최신 순으로 n개씩 · since 날짜부터
+        let q = sb.from('attendance').select('*').neq('comment', '').order('created_at', { ascending: false }).limit(n);
+        if (before) q = q.lt('created_at', before);
+        if (since) q = q.gte('day', since);
+        return ok(await q);
+      },
       async shopItems(all) {
         let q = sb.from('shop_items').select('*').order('sort', { ascending: true });
         if (!all) q = q.eq('active', true);
@@ -296,7 +304,7 @@
       async catWish(me, kind, to, msg) { const r = ok(await sb.rpc('cat_wish', { p_kind: kind, p_to: to || null, p_msg: String(msg || '').slice(0, 120) })); return Object.assign({}, r, { wallet: Object.assign(emptyWallet(), r.wallet || {}) }); },
       async catPet(me, up) { const r = ok(await sb.rpc('cat_pet_x', { p_up: !!up })); return Object.assign({}, r, { wallet: Object.assign(emptyWallet(), r.wallet || {}), rewards: r.rewards || [] }); },      // 미니 게임: 배수 뽑기 · 정산 · 하루 한 판은 전부 서버에서
       async pangStatus() { return ok(await sb.rpc('pang_status')); },
-      async pangStart(me, bet, level) { await sb.rpc('pang_reset'); return ok(await sb.rpc('pang_start', { p_bet: parseInt(bet, 10) || 0, p_level: level })); },   // pang_reset: 이전 판 정리 (횟수 제한 없음)
+      async pangStart(me, bet, level) { return ok(await sb.rpc('pang_start', { p_bet: parseInt(bet, 10) || 0, p_level: level })); },
       async pangFinish(me, moves) { const { data, error } = await sb.functions.invoke('pang-finish', { body: { moves } }); if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch (e) {} throw new Error(koError(m)); } if (data && data.error) throw new Error(data.error); return data; },
       async lessonStatus() { return ok(await sb.rpc('lesson_status')); },
       async lessonItems(subj) { return ok(await sb.rpc('lesson_items', { p_subj: subj })) || []; },
@@ -597,6 +605,10 @@
     async attendance(from) { return (await this.user()) ? hold('att:' + from, 12e4, () => B.attendance(from)) : []; },
     async myAttendance(from) { const u = await this.user(); return u ? B.attendance(from, u.id) : []; },
     async checkIn(comment) { const u = await this.user(); if (!u) throw new Error('로그인이 필요해요.'); drop('att:' + kstDay()); return B.checkIn(u.id, u.nickname, comment); },
+    async attendEdit(comment) { const u = await this.user(); if (!u) throw new Error('로그인이 필요해요.'); drop('att:' + kstDay()); return B.attendEdit(u.id, comment); },
+    async attendClear(id) { const u = await this.user(); if (!u) throw new Error('로그인이 필요해요.'); drop('att:' + kstDay()); return B.attendClear(u.id, id); },
+    GB_DAYS: 7,   // 방명록은 최근 7일(오늘 포함) 글만 보여요
+    async guestbook(before, n = 20) { return (await this.user()) ? B.guestbook(before || null, n, kstDay(Date.now() - (this.GB_DAYS - 1) * 864e5)) : []; },
     STATS, LOG_DAYS, isFromTitle, soldOut,
     /* 칭호 글자: {from} 자리에 선물한 사람 닉네임 → titleText(칭호 물건, 그 사람의 equip) */
     titleText,
