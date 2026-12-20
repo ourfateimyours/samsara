@@ -326,7 +326,7 @@ html:has(body.stock-page) { background: #fbfdff; }
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/config.js"></script>
-<script src="assets/js/store.js?v=1204"></script>
+<script src="assets/js/store.js?v=1220"></script>
 <script src="assets/js/common.js"></script>
 <script>
 App.ready.then(async user => {
@@ -498,7 +498,7 @@ App.ready.then(async user => {
     $('#lst').innerHTML = [...L].sort((a, z) => (!!a.x - !!z.x) || z.p - a.p).map((s, i) => row(s, i)).join('');   // 상장폐지 종목은 맨 아래
     const offs = myAll().filter((h, i, a) => !L.some(s => s.id === h.id) && a.findIndex(x => x.id === h.id) === i);
     $('#mine').innerHTML = offs.length ? `<section class="brd gl"><div class="brd-hd"><b class="ttl">MY</b><span class="spk">✦</span><b>지난 시간 종목</b><small>${levOn() ? '내가 가진 것 · 팔기 · 정리만 돼요' : '내가 가진 주식 · 팔기만 돼요'}</small></div>${offs.map(h => row({ id: h.id, n: h.n, h: h.h, c: h.c, p: h.p }, 0, true)).join('')}</section>` : '';
-    if (levOn() && (st.me.pos || []).length) $('#mine').innerHTML = `<section class="brd gl"><div class="brd-hd"><b class="ttl">MY</b><span class="spk">✦</span><b>내 레버리지 · 공매도</b><small>정리를 누르면 지금 가격으로 끝나요</small></div><div class="pos-list">${st.me.pos.map(h => posRow(h, true)).join('')}</div></section>` + $('#mine').innerHTML;
+    if (levOn()) { const P = st.me.pos || []; $('#mine').innerHTML = `<section class="brd gl"><div class="brd-hd"><b class="ttl">MY</b><span class="spk">✦</span><b>내 레버리지 · 공매도</b><small>${P.length ? '정리를 누르면 지금 가격으로 끝나요' : ''}</small></div><div class="pos-list">${P.length ? P.map(h => posRow(h, true)).join('') : `<p class="lv-ex" style="margin:4px 2px">${st.me.pos ? '지금 건 것이 없어요 · 종목을 눌러 ▲ 레버리지 · ▼ 공매도 탭에서 걸 수 있어요' : '레버리지 · 공매도를 아직 못 불러왔어요'}</p>`}</div></section>` + $('#mine').innerHTML; }
     hits = {}; drawWallet(); drawTrade();
   };
   const drawWallet = () => {

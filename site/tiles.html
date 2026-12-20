@@ -124,7 +124,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/config.js"></script>
-<script src="assets/js/store.js?v=1115"></script>
+<script src="assets/js/store.js?v=1220"></script>
 <script src="assets/js/common.js"></script>
 <script>
 App.ready.then(async user => {
@@ -191,7 +191,7 @@ App.ready.then(async user => {
     if (status.waiting) return enterWait(status.waiting);
     wal = await Store.wallet().catch(() => null);
     betBody(betKind, $('#o-body'), $('#o-left'), wal);
-    $('#st').innerHTML = `<span class="mt-orb"></span><b>${!status.hasChar ? '게시된 캐릭터가 필요해요' : status.canPlay ? '지금 한 판 할 수 있어요' : '이틀 안에 이미 대국했어요'}</b><em>모든 대국 합쳐 이틀에 1판</em>`;
+    $('#st').innerHTML = `<span class="mt-orb"></span><b>${!status.hasChar ? '게시된 캐릭터가 필요해요' : status.canPlay ? '지금 한 판 할 수 있어요' : '오늘 이미 대국했어요'}</b><em>모든 대국 합쳐 하루에 1판 · 자정에 다시 열려요</em>`;
     const rooms = await Store.tileRooms().catch(() => []);
     $('#rooms').innerHTML = (rooms.length ? rooms.map(r => `<article class="gl room"><div class="tabhd"><span class="tab"><i></i>사리큐브 · ${r.players.length} / 3</span><span class="ln"></span></div><span class="g"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="7.5" height="12" rx="1.6"/><rect x="13.5" y="5.5" width="7.5" height="12" rx="1.6"/><path d="M6.75 9.5v4M15.5 9.5h3.5l-2 4"/></svg></span>
         <div><b>${esc(r.players[0].name)}의 방</b><small class="rm-sub">${ago(r.created_at)} 열림</small>

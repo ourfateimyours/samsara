@@ -135,7 +135,7 @@ body.cute .rs-loot { max-width: 520px; }
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/config.js"></script>
-<script src="assets/js/store.js?v=1115"></script>
+<script src="assets/js/store.js?v=1220"></script>
 <script src="assets/js/common.js"></script>
 <script>
 App.ready.then(async user => {
@@ -207,7 +207,7 @@ App.ready.then(async user => {
     if (status.waiting) return enterWait(status.waiting);
     wal = await Store.wallet().catch(() => null);
     betBody(betKind, $('#o-body'), $('#o-left'), wal);
-    $('#st').innerHTML = `<span class="mt-orb"></span><b>${!status.hasChar ? '게시된 캐릭터가 필요해요' : status.canPlay ? '지금 한 판 할 수 있어요' : '이틀 안에 이미 대국했어요'}</b><em>모든 대국 합쳐 이틀에 1판</em>`;
+    $('#st').innerHTML = `<span class="mt-orb"></span><b>${!status.hasChar ? '게시된 캐릭터가 필요해요' : status.canPlay ? '지금 한 판 할 수 있어요' : '오늘 이미 대국했어요'}</b><em>모든 대국 합쳐 하루에 1판 · 자정에 다시 열려요</em>`;
     const rooms = await Store.bellRooms().catch(() => []);
     $('#rooms').innerHTML = (rooms.length ? rooms.map(r => `<article class="gl room"><div class="tabhd"><span class="tab"><i></i>할래말래</span><span class="ln"></span></div><span class="g ch"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.6 2.2H4.4z"/><path d="M10 20.6a2 2 0 0 0 4 0"/><path d="M12 3v2"/></svg></span>
         <div><b>${esc(r.players[0].name)}의 방</b><small class="rm-sub">${ago(r.created_at)} 열림</small>

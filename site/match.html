@@ -56,7 +56,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.js"></script>
 <script src="assets/js/match-engine.js"></script>
 <script src="assets/js/config.js"></script>
-<script src="assets/js/store.js"></script>
+<script src="assets/js/store.js?v=1220"></script>
 <script src="assets/js/common.js"></script>
 <script src="assets/js/char-editor.js"></script>
 <script>
@@ -80,8 +80,8 @@ App.ready.then(async user => {
     show('v-lobby');
     status = await Store.matchStatus().catch(() => ({ canPlay: false }));
     const wal = await Store.wallet().catch(() => ({ coins: 0 }));
-    $('#st').innerHTML = `<span class="mt-orb"></span><b>${status.soon ? '곧 열려요' : !status.hasChar ? '게시된 캐릭터가 필요해요' : status.canPlay ? '지금 둘 수 있어요' : '다음 대국까지 기다려요'}</b><em>${status.canPlay || !status.nextAt ? '이틀에 1판' : new Date(status.nextAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' 부터'}</em>`;
-    if (DEMO && !status.canPlay && status.hasChar) {   // 데모 전용: 이틀 제한 풀기 (실제 사이트엔 안 나와요)
+    $('#st').innerHTML = `<span class="mt-orb"></span><b>${status.soon ? '곧 열려요' : !status.hasChar ? '게시된 캐릭터가 필요해요' : status.canPlay ? '지금 둘 수 있어요' : '다음 대국까지 기다려요'}</b><em>${status.canPlay || !status.nextAt ? '하루에 1판' : new Date(status.nextAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' 부터'}</em>`;
+    if (DEMO && !status.canPlay && status.hasChar) {   // 데모 전용: 하루 제한 풀기 (실제 사이트엔 안 나와요)
       $('#st').insertAdjacentHTML('beforeend', '<button type="button" class="mt-btn w" id="demo-reset" style="margin-left:8px;padding:5px 10px;font-size:11px">데모 · 다시 하기</button>');
       $('#demo-reset').onclick = async () => {
         for (const r of (await Store.matchRooms().catch(() => [])).filter(r => r.mine)) await Store.matchCancel(r.id).catch(() => {});   // 열어 둔 내 방 베팅은 돌려받고
@@ -99,7 +99,7 @@ App.ready.then(async user => {
           <small class="rm-sub">${r.mine ? `${M.wait}분 뒤에 저절로 닫혀요 · ${ago(r.created_at)} 열림` : `${esc(r.name)}의 방 · ${ago(r.created_at)} 열림`}</small>
           <div class="bet"><span class="chip">${r.mine ? '내가 건 것' : '건 것'} · ${chipOf(r.bet)}</span></div></div>
         ${r.mine ? `<span style="display:flex;gap:6px;flex-wrap:wrap">${DEMO ? `<button type="button" class="mt-btn w" data-join="${esc(r.id)}" data-mine="1">연습 상대 부르기</button>` : ''}<button type="button" class="mt-btn" data-cancel="${esc(r.id)}">닫기</button></span>`
-          : `<button type="button" class="mt-btn w" data-join="${esc(r.id)}" data-kind="${r.bet.kind}" ${status.canPlay ? '' : 'disabled title="이틀에 1판이에요"'}>들어가기</button>`}</article>`).join('')
+          : `<button type="button" class="mt-btn w" data-join="${esc(r.id)}" data-kind="${r.bet.kind}" ${status.canPlay ? '' : 'disabled title="하루에 1판이에요"'}>들어가기</button>`}</article>`).join('')
       || '<div class="gl mt-cool"><b>열린 방이 없어요</b>오른쪽에서 방을 열고 상대를 기다려 보세요.</div>';
     $('#o-go').disabled = !status.canPlay || rooms.some(r => r.mine);
     betUI(wal);

@@ -15,9 +15,6 @@
 <link rel="stylesheet" href="assets/css/lobby.css?v=1114">
 <link rel="stylesheet" href="assets/css/banner.css">
 <style id="gx-style">
-#sb-sms .ci { position: relative; }
-#sms-count { position:absolute; top:-3px; right:-5px; min-width:17px; padding:2px 4px; border-radius:20px; background:#ba304c; color:white; text-align:center; font:700 11px/14px sans-serif; }
-#sms-count[hidden], #sb-sms[hidden] { display: none !important; }
 /* 메인 옆 버튼: hidden 이면 진짜로 숨겨요 (버튼 모양 display:flex 가 hidden 을 덮어써서 꺼도 보였어요) */
 .rb[hidden] { display: none !important; }
 /* ═══ 2기 홈 시안 · 레퍼런스 구성 (왼쪽 위 이름 + 아이콘 · 카운트다운 티켓 · 오른쪽 큰 화면 + 챕터 카드) ═══ */
@@ -183,7 +180,6 @@
   <nav class="lb-side" aria-label="바로가기">
     <a class="rb" href="attendance.html" id="sb-att"><span class="ci" data-emb="attend"></span><b>출석</b></a>
     <button type="button" class="rb" data-music><span class="ci" data-emb="music"></span><b>음악</b></button>
-    <a class="rb" href="sms.html" id="sb-sms" aria-label="비밀 문자함 열기" hidden><span class="ci" data-emb="sms" aria-hidden="true"><em id="sms-count" hidden></em></span><b>문자</b></a>
     <a class="rb" href="theater.html" id="sb-theater" hidden><span class="ci" data-emb="theater"></span><b>상영관</b></a>
     <a class="rb" href="stock.html" id="sb-stock" hidden><span class="ci" data-emb="stock"></span><b>주식</b></a>
     <a class="rb" href="mal.html" id="sb-mal" hidden><span class="ci" data-emb="story"></span><b>말장난</b></a>
@@ -194,7 +190,7 @@
   <aside class="lb-heir" id="heir" aria-label="후계자 수업 · 대국">
       <a class="hr-pane" id="hr-lesson" href="lesson.html" aria-label="후계자 수업 · 하루 두 과목"><i class="hr-spark" aria-hidden="true"></i>
         <span class="hr-han" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.2c2.8-1 5.8-.8 9 1.2 3.2-2 6.2-2.2 9-1.2v12.6c-2.8-1-5.8-.8-9 1.2-3.2-2-6.2-2.2-9-1.2z"/><path d="M12 7.4v12.6"/><path d="M6 10.2c1.4-.3 2.8-.1 4 .5M6 13.4c1.4-.3 2.8-.1 4 .5" opacity=".6"/><path d="M18.4 1.6l.55 1.45 1.45.55-1.45.55-.55 1.45-.55-1.45-1.45-.55 1.45-.55z" fill="currentColor" stroke="none"/></svg></span><span class="hr-txt"><small>ACADEMY</small><b>후계자 수업</b></span><em class="hr-st" id="hr-lesson-st">2회</em></a>
-      <a class="hr-pane" id="hr-match" href="match.html" aria-label="대국 · 이틀에 1판"><i class="hr-spark" aria-hidden="true"></i>
+      <a class="hr-pane" id="hr-match" href="match.html" aria-label="대국 · 하루에 1판"><i class="hr-spark" aria-hidden="true"></i>
         <span class="hr-han" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18" opacity=".5"/><circle cx="9" cy="9" r="2.7" fill="currentColor"/><circle cx="15" cy="15" r="2.7" fill="#14122a" stroke-width="1.6"/></svg></span><span class="hr-txt"><small>DUEL</small><b>대국</b></span><em class="hr-st" id="hr-match-st">…</em></a>
   </aside>
 
@@ -226,9 +222,9 @@
     </div>
     <!-- 그 아래: 미니 게임 전광판 (하루 한 판 · 하고 나면 자물쇠) -->
     <!-- 미니 게임: 유리 배너 배경에 도트 그라데이션 + 반짝이 / 그 안에 어두운 전광판 (네온 글자가 흘러요) -->
-    <a class="pg-board" id="pang" href="pang.html" aria-label="미니 게임 · 영전을 걸고 이틀에 한 판">
+    <a class="pg-board" id="pang" href="pang.html" aria-label="미니 게임 · 영전을 걸고 하루에 한 판">
       <div class="pg-sign" aria-hidden="true"><div class="pg-run"><span>★ 오늘의 미니 게임 ★ 같은 캐릭터 셋을 맞춰 터뜨려요 ★ 50 ~ 1000 영전 ★ 최대 ×10 </span><span>★ 오늘의 미니 게임 ★ 같은 캐릭터 셋을 맞춰 터뜨려요 ★ 50 ~ 1000 영전 ★ 최대 ×10 </span></div></div>
-      <div class="pg-row"><b class="pt-ttl">미니 게임</b><em class="pt-chip">이틀에 한 번</em><span class="pg-go" id="pang-go">PLAY ▸</span></div>
+      <div class="pg-row"><b class="pt-ttl">미니 게임</b><em class="pt-chip">하루에 한 번</em><span class="pg-go" id="pang-go">PLAY ▸</span></div>
     </a>
   </aside>
 
@@ -258,45 +254,17 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/config.js"></script>
-<script src="assets/js/store.js?v=1127c"></script>
-<script defer src="assets/js/sms-notify.js?v=60-emb-3"></script>
+<script src="assets/js/store.js?v=1220c"></script>
 <script src="assets/js/common.js"></script>
 <script src="assets/js/char-editor.js"></script>
 <script src="assets/js/jackpot.js"></script>
-<script src="assets/js/emblems.js?v=sms-original-1"></script><script src="assets/js/holocard.js"></script><script>
+<script src="assets/js/emblems.js?v=1114"></script><script src="assets/js/holocard.js"></script><script>
 /* 버튼 아이콘 (assets/js/emblems.js) · 뒤의 팔괘 · 반짝이 */
 $$('[data-emb]').forEach(el => {
-  const art = window.EMBLEM && EMBLEM[el.dataset.emb];
-  if (art) {
-    el.insertAdjacentHTML('beforeend', art);
-  }
+  if (window.EMBLEM) el.insertAdjacentHTML('beforeend', EMBLEM[el.dataset.emb] || '');
   // 아이콘 뒤 효과: 은은한 빛무리 · 바닥 반사 · 마우스를 올리면 튀어나오는 반짝이 4개
   el.insertAdjacentHTML('afterbegin', '<i class="fx-glow" aria-hidden="true"></i><i class="fx-floor" aria-hidden="true"></i>');
   el.insertAdjacentHTML('beforeend', '<i class="fx-sp" aria-hidden="true"><b></b><b></b><b></b><b></b></i>');
-});
-/* 문자 페이지의 기존 투명 창 모드 */
-document.getElementById('sb-sms').addEventListener('click', event => {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !window.HTMLDialogElement) return;
-  event.preventDefault();
-  const panel = document.createElement('dialog');
-  panel.style.cssText = 'position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent';
-  const frame = document.createElement('iframe');
-  frame.title = '비밀 문자함';
-  frame.src = 'sms.html?embed=1';
-  frame.style.cssText = 'display:block;width:100%;height:100%;border:0;background:transparent';
-  panel.append(frame);
-  document.body.append(panel);
-  function closeMessage(e) {
-    if (e.origin === location.origin && e.source === frame.contentWindow && e.data === 'sms-close') panel.close();
-  }
-  window.addEventListener('message', closeMessage);
-  panel.addEventListener('close', () => {
-    window.removeEventListener('message', closeMessage);
-    panel.remove();
-    document.getElementById('sb-sms').focus();
-  }, {once:true});
-  panel.showModal();
-  frame.focus();
 });
 /* 휴대폰: 왼쪽 버튼(출석 · 음악 · 관리)도 아래 메뉴 한 줄에 같이 놓아요 */
 (function oneRow() {
@@ -407,7 +375,6 @@ App.ready.then(async user => {
   try { [all, teles, s, wal, att, shop] = await Promise.all([Store.charCards(), Store.teles(), Store.settings(), Store.wallet(), Store.attendance(today), Store.shopItems()]); } catch (e) { console.error(e); }
   if (window.jackpotPopup) jackpotPopup(s);   // 복주머니 ×50 당첨 · 폭망 (1시간)
   if (window.wishPops) wishPops(s);   // 사리의 소원 · 24시간 팝업
-  $('#sb-sms').hidden = !s?.sms_on;
   if (s && s.stock_on) $('#sb-stock').hidden = false;
       if (s && s.mj_on) $('#sb-mal').hidden = false;   // 말장난 테스트 (SQL 로 켜고 꺼요)
   if ((s && s.story_on) || (user && user.grade === 'admin')) $('#sb-story').hidden = false;   // 스토리가 열려 있을 때만 (관리 화면에서 켜고 꺼요) · 메인 관리자는 늘 보여요
@@ -431,7 +398,16 @@ App.ready.then(async user => {
   const cname = (myChar && normChar(myChar.data || myChar.draft).name) || user.nickname;
   const yeo = n => { const c = String(n).charCodeAt(String(n).length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 ? '이여' : '여'; };   // 받침 있으면 '이여'
   const CAT_LINES = [
-    '그간 사리랑 놀아 줘서 고마웠다냥 /ᐠ . ̫ .マ', `${cname}${yeo(cname)} 잘 지내시길 바란다냥`, '모두들 안녕히 가세요!'
+    '망량의 기운이 느껴진다냐앙', '가계도는 확인했느냐앙', '불닭볶음면에 참치를 비벼 먹고 싶다냐앙', '근친상간은 금물이다냐앙 /ᐠ˵- ⩊ -˵マ',
+    '오늘 심박은 보냈느냐 냐앙', '부적은 함부로 떼는 게 아니다냐앙', '결계 밖은 위험하다냥 멀리 가지 마라냐앙', '서울에 가면 꼭 고디바찹쌀떡을 먹고 싶다냐앙',
+    '츄르를 바쳐라!', '사건 보드에 새 사건이 붙었다냐앙', '이 몸은 서문 소속이다냐앙', '술력이 모자라면 밥부터 먹어라냐앙',
+    '새벽에 망령 부르지 마라냐앙 무섭다냥', '염 가문 사람들은 눈빛이 무섭다냐앙', '쓰다듬는 건 세 번까지다냐앙', '그만 눌러라냐앙! 털 빠진다냥',
+    '마감은 지키라고 있는 거다냐앙', '극번 받은 놈은 조심해라냐앙', '인물 등록 기간을 놓치지 마라냐앙', '졸리다냐 오 분만 잘 테다냥 /ᐠ . ̫ .マ',
+    '생선 냄새가 난다냐앙 누가 숨겼느냐냥', `${cname}${yeo(cname)} 오늘도 무사했느냐앙`, '관계란은 정리했느냐 냐앙 복잡하다냥', '소문으로 듣기에 본가의 천사감엔 일기가 하나 묻혀있다냐앙',
+    '나를 귀엽다고 하면 기분이 좋다냐앙', '이 매듭은 풀지 마라냐앙 소중한 거다냥', '비 오는 날엔 부적이 번진다냐앙', '염가 사람이 지나갔다냐앙 향 냄새가 난다냥',
+    '이름 없는 아이의 소문을 들었느냐앙', '공지는 꼭 읽어라냐앙 두 번 말 안 한다냥', '남의 설정을 함부로 가져가면 안 된다냐앙', '경파 사람들이 다녀가면 츄르가 많아진다냐앙',
+    '다른 인원을 존중하는 게 가문의 첫째 규칙이다냐앙', '야식은 엽기떡볶이가 진리다냐앙', '꾹꾹이를 해 주겠다냐앙 감사해라냥', '경계의 도읍에 밤이 온다냐앙',
+    '오늘의 운세: 망령 조심, 간식 대길이다냐앙', '뭘 보느냐 냐앙 할 일이나 해라냥', '나에게도 신의 피가 조금 흐른다냐앙 아마도냥', '절계 근처에선 꼬리를 숨겨라냐앙'
   ];
   if (!checked) CAT_LINES.push('오늘 출석 도장은 찍었느냐 냐앙', '출석하면 영전을 준다냐앙 어서 가라냥');
   if (ttl) { const tt = Store.titleText(ttl, wal.equip); CAT_LINES.push(`오, ${tt} 납셨다냐앙`, `세상에, 세상에! ${tt}냐앙`); }

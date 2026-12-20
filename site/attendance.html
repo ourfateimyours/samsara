@@ -17,8 +17,46 @@
 .dsc { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 12px; text-align: center; }
 .dsc span { font: 400 15px 'Song Myung', serif; letter-spacing: .08em; color: #fff; text-shadow: 0 0 10px rgba(200,212,255,.6); }
 .dsc small { font-size: 11.5px; color: rgba(255,255,255,.55); }
+/* 방명록: 방명록장에 한 장씩 남기는 쪽지 느낌 (줄 그은 종이 · 손글씨 · 캐릭터 색 도장) */
+.gb-book { padding: 26px 22px 18px; background:
+  radial-gradient(120% 80% at 50% 0%, rgba(255,240,220,.05), transparent 60%),
+  linear-gradient(180deg, rgba(255,255,255,.025), rgba(255,255,255,0)); }
+.gb-book .gb-cover { text-align: center; margin-bottom: 18px; }
+.gb-book .gb-cover b { display: block; font: 400 26px 'Song Myung', serif; letter-spacing: .3em; color: #f3ead9; text-shadow: 0 0 14px rgba(255,220,180,.25); }
+.gb-book .gb-cover small { display: block; margin-top: 6px; font-size: 12px; color: rgba(255,255,255,.5); }
+.gb-book #roll { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.gb-book #roll > li { list-style: none; }
+/* 날짜: 가운데 붓글씨 + 양쪽 가는 줄 */
+.gb-book li.gb-day { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; margin: 10px 0 2px; font: 400 15px 'Song Myung', serif; letter-spacing: .14em; color: rgba(243,234,217,.75); }
+.gb-book li.gb-day::before, .gb-book li.gb-day::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(243,234,217,.28), transparent); }
+.gb-book li.gb-day em { font-style: normal; font-size: 11px; letter-spacing: .1em; padding: 2px 8px; border: 1px solid rgba(243,234,217,.35); border-radius: 20px; }
+/* 쪽지 한 장 */
+.gb-book li.gb-card { --ac: #c8161d; position: relative; padding: 16px 18px 14px; border-radius: 3px; background:
+    repeating-linear-gradient(180deg, transparent 0 27px, rgba(243,234,217,.08) 27px 28px),
+    linear-gradient(160deg, rgba(243,234,217,.075), rgba(243,234,217,.03));
+  border: 1px solid rgba(243,234,217,.14); border-top: 2px solid var(--ac); box-shadow: 0 8px 22px rgba(0,0,0,.35); transform: rotate(var(--tilt, 0deg)); transition: transform .2s; }
+.gb-book li.gb-card:hover { transform: rotate(0deg) translateY(-2px); }
+.gb-book .gb-msg { margin: 0 0 14px; min-height: 56px; font: 400 15.5px/28px 'Noto Serif KR', serif; color: #f6efe2; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gb-book .gb-sign { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.gb-book .gb-sign .who { font: 500 14px 'IBM Plex Sans KR', var(--sans); white-space: normal; }
+.gb-book .gb-sign .who::before { content: '— '; color: rgba(255,255,255,.4); }
+.gb-book .gb-sign .who .ttl-chip { margin-left: 6px; font-family: 'MabinogiClassic', var(--sans); font-weight: 400; font-size: 11.5px; }
+.gb-book .gb-sign time { font: 500 11px var(--mono); color: rgba(255,255,255,.45); white-space: nowrap; }
+/* 오른쪽 위 캐릭터 색 도장 */
+.gb-book .gb-seal { position: absolute; top: 10px; right: 12px; width: 30px; height: 30px; display: grid; place-items: center; font: 400 17px 'Song Myung', serif; color: var(--ac); border: 1.5px solid var(--ac); border-radius: 4px; opacity: .75; transform: rotate(8deg); }
+.gb-book li.gb-me { box-shadow: 0 0 0 1px rgba(255,230,190,.45), 0 8px 22px rgba(0,0,0,.35); }
+.gb-book li.gb-me .gb-msg::after { content: ' · 내 글'; font: 500 11px var(--sans); color: rgba(255,230,190,.7); }
+.gb-book li.gb-quiet { grid-column: 1 / -1; text-align: center; font-size: 12.5px; color: rgba(255,255,255,.5); }
+.gb-book li.gb-quiet b { font-weight: 500; color: rgba(255,255,255,.8); }
+.gb-book li.empty { grid-column: 1 / -1; text-align: center; padding: 30px 0; color: rgba(255,255,255,.55); }
+.gb-book .gb-x { position: absolute; bottom: -9px; right: 10px; padding: 2px 8px; font-size: 11px; border-radius: 4px; border: 1px solid rgba(255,255,255,.25); background: #15131c; color: rgba(255,255,255,.65); cursor: pointer; }
+.gb-foot { display: flex; justify-content: center; gap: 8px; padding: 22px 0 4px; flex-wrap: wrap; }
+@media (max-width: 640px) { .gb-book { padding: 20px 12px 14px; } .gb-book #roll { grid-template-columns: 1fr; } }
 /* 관리자가 주는 칭호: 파스텔 무지개 */
-.roll .who .ttl-chip.ttl-rb { color: transparent; background: linear-gradient(90deg, #ffb3ba, #ffdfba, #fff6b0, #baffc9, #bae1ff, #d4c1ff); -webkit-background-clip: text; background-clip: text; border-image: linear-gradient(90deg, #ffb3ba, #ffdfba, #fff6b0, #baffc9, #bae1ff, #d4c1ff) 1; font-weight: 600; }
+.mk-panel.cal .d.has { cursor: pointer; }
+.stamp-box .say { width: min(100%, 420px); }
+.say-save { margin-top: 6px; }
+.roll .who .ttl-chip.ttl-rb, .gb-book .who .ttl-chip.ttl-rb { color: transparent; background: linear-gradient(90deg, #ffb3ba, #ffdfba, #fff6b0, #baffc9, #bae1ff, #d4c1ff); -webkit-background-clip: text; background-clip: text; border-image: linear-gradient(90deg, #ffb3ba, #ffdfba, #fff6b0, #baffc9, #bae1ff, #d4c1ff) 1; font-weight: 600; }
 </style>
 </head>
 <body data-page="attend" data-embers>
@@ -27,7 +65,7 @@
   <div class="big-han">出席</div>
   <div class="eyebrow">Attendance · 出席簿</div>
   <h1>출석 도장</h1>
-  <p>하루 한 번 도장을 찍으면 영전을 받아요. 7일을 이어서 찍으면 보너스 영전을 더 드려요.</p>
+  <p>하루 한 번 도장을 찍으면 영전을 받아요. 도장을 찍을 때 남긴 글은 방명록에 계속 남아요.</p>
 </header>
 
 <main class="wrap mk" id="att">
@@ -37,7 +75,8 @@
     <div class="mk-panel stamp-box">
       <div class="day" id="day"></div>
       <button type="button" class="stamp" id="stamp" aria-label="출석 도장 찍기"><span class="ink">印</span><span class="lbl">눌러서 도장 찍기</span></button>
-      <label class="field say"><span>오늘의 한마디 <small>선택 · 60자</small></span><input id="say" maxlength="60" placeholder="예) 오늘도 망량 조심!"></label>
+      <label class="field say"><span>방명록 한마디 <small>선택 · 200자</small></span><input id="say" maxlength="200" placeholder="예) 오늘도 망량 조심!"></label>
+      <button type="button" class="btn ghost sm say-save" id="say-save" hidden>오늘 글 고치기</button>
       <div class="gain" id="gain"></div>
       <div class="dsc" id="dsc" hidden></div>
     </div>
@@ -55,14 +94,14 @@
   </section>
 
   <section class="mk-sec">
-    <div class="mk-h"><b>오늘의 출석부</b><small>TODAY'S ROLL</small><span class="r pill" id="roll-n">0명</span></div>
-    <div class="mk-panel roll"><ul id="roll"></ul></div>
+    <div class="mk-h"><b>방명록</b><small>GUESTBOOK</small><span class="r pill" id="roll-n">0명</span></div>
+    <div class="mk-panel gb-book"><div class="gb-cover"><small>오늘 다녀간 흔적을 한 줄 남겨 주세요 · 최근 7일 글만 보여요</small></div><ul id="roll"></ul><div class="gb-foot" id="gb-foot"></div></div>
   </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/config.js"></script>
-<script src="assets/js/store.js?v=1126"></script>
+<script src="assets/js/store.js?v=1220"></script>
 <script src="assets/js/common.js"></script>
 <script>
 App.ready.then(async user => {
@@ -70,6 +109,8 @@ App.ready.then(async user => {
   const today = Store.kstDay(), A = Store.ATTEND;
   const [ty, tm] = today.split('-').map(Number);
   let view = { y: ty, m: tm }, wal, rows = [], shop = [], cards = [];
+  let gb = [], gbEnd = false, gbFrom = null, admin = false;   // 방명록: 불러온 글 · 더 없음 · 달력에서 고른 날
+  const GB_N = 20, gbSince = Store.kstDay(Date.now() - (Store.GB_DAYS - 1) * 864e5);
   const ymd = (y, m, d) => `${y}-${pad2(m)}-${pad2(d)}`;
   // 지난 400일 출석을 불러와요 (달력 · 연속 계산용)
   async function loadAll() {
@@ -95,7 +136,7 @@ App.ready.then(async user => {
     const st = $('#stamp');
     st.classList.toggle('done', done());
     st.querySelector('.lbl').textContent = done() ? '오늘 출석 완료' : '눌러서 도장 찍기';
-    $('#say').disabled = done();
+    $('#say-save').hidden = !done();   // 도장을 찍은 뒤에도 오늘 글은 고칠 수 있어요
     if (done()) { const mine = rows.find(r => r.user_id === user.id && r.day === today); $('#say').value = mine ? mine.comment : ''; if (!$('#gain').innerHTML) $('#gain').textContent = '오늘 출석 완료 · 내일 또 만나요'; }
   }
 
@@ -122,7 +163,8 @@ App.ready.then(async user => {
     for (let i = 0; i < first; i++) h += '<div class="d out"></div>';
     for (let d = 1; d <= last; d++) {
       const k = ymd(y, m, d);
-      h += `<div class="d${k === today ? ' today' : ''}${k > today ? ' fut' : ''}">${d}${set.has(k) ? `<span class="sl" style="rotate:${((d * 37) % 17) - 8}deg">印</span>` : ''}</div>`;
+      const gbOk = k <= today && k >= gbSince;   // 방명록은 최근 7일만 · 그 날짜만 눌러서 볼 수 있어요
+      h += `<div class="d${k === today ? ' today' : ''}${k > today ? ' fut' : ''}${gbOk ? ' has' : ''}"${gbOk ? ` data-day="${k}" title="이날 방명록 보기"` : ''}>${d}${set.has(k) ? `<span class="sl" style="rotate:${((d * 37) % 17) - 8}deg">印</span>` : ''}</div>`;
     }
     $('#grid').innerHTML = h;
     $('#next').disabled = y === ty && m === tm;
@@ -139,15 +181,46 @@ App.ready.then(async user => {
   };
 
   const FRONT = t => String(t || '').trim() === '그냥';   // 출석 명단에서 이름 앞에 붙는 칭호 ('그냥 김민정') · 나머지는 이름 뒤
+  /* 방명록: 출석할 때 남긴 글이 날짜별로 계속 남아요 · 최신 글이 맨 위 · 20개씩 더 보기 */
+  const dayTxt = k => { const d = new Date(k + 'T00:00:00Z'); return `${d.getUTCFullYear()}. ${d.getUTCMonth() + 1}. ${d.getUTCDate()} ${['일', '월', '화', '수', '목', '금', '토'][d.getUTCDay()]}`; };
+  const nextMidnight = k => new Date(Date.parse(k + 'T00:00:00+09:00') + 864e5).toISOString();   // 그날 다음 날 0시 (한국 시간)
+  const dayLine = k => { const d = new Date(k + 'T00:00:00Z'); return `<li class="gb-day">${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${['일', '월', '화', '수', '목', '금', '토'][d.getUTCDay()]}요일${k === today ? '<em>오늘</em>' : ''}</li>`; };
+  const accentOf = uid => { const c = cards.find(x => x.owner_id === uid), col = c && c.data && c.data.color; return /^#[0-9a-f]{6}$/i.test(col || '') ? col : '#c8161d'; };   // 쪽지 윗줄 · 도장 색 = 그 사람의 첫 게시 캐릭터 색
+  async function loadGb(reset) {
+    if (reset) { gb = []; gbEnd = false; }
+    const before = gb.length ? gb[gb.length - 1].created_at : (gbFrom ? nextMidnight(gbFrom) : null);
+    const more = await Store.guestbook(before, GB_N);
+    gb = gb.concat(more); if (more.length < GB_N) gbEnd = true;
+  }
   function renderRoll() {
-    const list = rows.filter(r => r.day === today).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
-    $('#roll-n').textContent = `${list.length}명`;
+    const todayRows = rows.filter(r => r.day === today);
+    $('#roll-n').textContent = `오늘 ${todayRows.length}명 출석`;
     const hm = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
     const rb = new Set(shop.filter(i => i.kind === 'title' && i.needs === 'secret').map(i => i.value));   // 관리자가 주는 칭호는 무지개
     const tc = t => `ttl-chip${rb.has(t) ? ' ttl-rb' : ''}`;
-    $('#roll').innerHTML = list.length ? list.map(r => `<li><time>${hm(r.created_at)}</time>
-      <span class="who" style="color:${r.tag ? esc(r.tag) : '#fff'}">${r.title && FRONT(r.title) ? `<span class="${tc(r.title)}" style="margin:0 6px 0 0">${esc(r.title)}</span>` : ''}${esc(r.nick)}${r.title && !FRONT(r.title) ? `<span class="${tc(r.title)}">${esc(r.title)}</span>` : ''}</span>
-      ${r.comment ? `<span class="cm" style="${bubbleOf(r.user_id)}">${esc(r.comment)}</span>` : ''}</li>`).join('') : '<li class="empty" style="display:block;border:0">아직 아무도 도장을 찍지 않았어요. 첫 번째가 되어 보세요.</li>';
+    const who = r => `<span class="who" style="color:${r.tag ? esc(r.tag) : '#fff'}">${r.title && FRONT(r.title) ? `<span class="${tc(r.title)}" style="margin:0 6px 0 0">${esc(r.title)}</span>` : ''}${esc(r.nick)}${r.title && !FRONT(r.title) ? `<span class="${tc(r.title)}">${esc(r.title)}</span>` : ''}</span>`;
+    let h = '', last = '';
+    if (!gbFrom) {   // 오늘 도장만 찍고 글은 안 남긴 사람
+      const quiet = todayRows.filter(r => !r.comment).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+      if (quiet.length) h += dayLine(today) + `<li class="gb-quiet">도장만 찍고 간 사람 · ${quiet.map(r => `<b>${esc(r.nick)}</b>`).join(', ')}</li>`, last = today;
+    }
+    gb.forEach(r => {
+      if (r.day !== last) { last = r.day; h += dayLine(r.day); }
+      const tilt = ((String(r.id).split('').reduce((a, c) => a + c.charCodeAt(0), 0) % 7) - 3) * .35;   // 쪽지마다 살짝 다르게 기울여요
+      h += `<li class="gb-card${r.user_id === user.id && r.day === today ? ' gb-me' : ''}" style="--ac:${accentOf(r.user_id)};--tilt:${tilt}deg">
+        <p class="gb-msg">${esc(r.comment)}</p>
+        <div class="gb-sign">${who(r)}<time>${hm(r.created_at)}</time></div>
+        ${admin ? `<button type="button" class="gb-x" data-x="${esc(r.id)}">지우기</button>` : ''}</li>`;
+    });
+    $('#roll').innerHTML = h || `<li class="empty">${gbFrom ? '이날까지 남긴 글이 없어요.' : '아직 방명록이 비어 있어요. 도장을 찍으며 첫 글을 남겨 보세요.'}</li>`;
+    $('#gb-foot').innerHTML = (gbEnd ? '' : '<button type="button" class="btn ghost sm" id="gb-more">지난 글 더 보기</button>') + (gbFrom ? `<button type="button" class="btn ghost sm" id="gb-new">${dayTxt(gbFrom)} 부터 보는 중 · 최신 글로</button>` : '');
+    const more = $('#gb-more'); if (more) more.onclick = async () => { more.disabled = true; try { await loadGb(); renderRoll(); } catch (e) { toast(e.message, 'err'); more.disabled = false; } };
+    const nw = $('#gb-new'); if (nw) nw.onclick = async () => { gbFrom = null; try { await loadGb(true); } catch (e) { toast(e.message, 'err'); } renderRoll(); };
+    $('#roll').querySelectorAll('[data-x]').forEach(b => b.onclick = async () => {
+      if (!confirm('이 글을 지울까요? 출석 기록은 남아요.')) return;
+      b.disabled = true;
+      try { await Store.attendClear(b.dataset.x); gb = gb.filter(r => r.id !== b.dataset.x); await loadAll(); renderAll(); toast('글을 지웠어요'); } catch (e) { toast(e.message, 'err'); b.disabled = false; }
+    });
   }
 
   // 애제자 칭호 (스토리): 프로필에 달지 않고 간직 · 출석한 뒤 딱 한 번 '달기'를 누르면 그 순간부터 48시간 동안 찍은 출석부에만 보여요
@@ -168,14 +241,30 @@ App.ready.then(async user => {
   const renderAll = () => { renderWallet(); renderStamp(); renderTrack(); renderCal(); renderRoll(); renderDisc(); };
   try { await loadAll(); } catch (e) { toast(e.message, 'err'); wal = { coins: 0, items: [], equip: {}, snacks: 0 }; }
   try { const m = await Store.story('mine'); D = m.disciple || null; FL = m.flirt || null; } catch (e) { D = FL = null; }   // 들어올 때 한 번
+  try { admin = await Store.isAdmin(); } catch (e) { admin = false; }
+  try { await loadGb(true); } catch (e) { toast(e.message, 'err'); }
   renderAll();
+
+  // 오늘 내 방명록 글 고치기 (도장을 찍은 뒤에만 · 영전은 다시 안 줘요)
+  $('#say-save').onclick = async () => {
+    const b = $('#say-save'); b.disabled = true;
+    try { await Store.attendEdit($('#say').value); await loadAll(); gbFrom = null; await loadGb(true); renderAll(); toast('오늘 방명록 글을 고쳤어요'); } catch (e) { toast(e.message, 'err'); }
+    b.disabled = false;
+  };
+  // 달력에서 날짜를 누르면 그날 방명록부터 보여요
+  $('#grid').onclick = async e => {
+    const d = e.target.closest('[data-day]'); if (!d) return;
+    gbFrom = d.dataset.day === today ? null : d.dataset.day;
+    try { await loadGb(true); } catch (er) { toast(er.message, 'err'); }
+    renderRoll(); $('#roll').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   $('#stamp').onclick = async () => {
     if (done()) return;
     const st = $('#stamp'); st.disabled = true;
     try {
       const r = await Store.checkIn($('#say').value);
-      await loadAll(); renderAll();
+      await loadAll(); gbFrom = null; await loadGb(true); renderAll();
       st.classList.add('thud'); setTimeout(() => st.classList.remove('thud'), 700);
       if (r.perk && window.pastMe) setTimeout(() => pastMe(r.perk), 900);   // 재력 특전: 출석 영전 +50%
       $('#gain').innerHTML = `DAY ${r.day} · <b>+${r.gained}</b> 靈錢 · 지금 <b>${r.coins}</b> 영전 · ${r.streak}일 연속`;
